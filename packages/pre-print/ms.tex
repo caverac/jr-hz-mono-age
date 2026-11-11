@@ -233,7 +233,7 @@
 % END NUMBERS
 
 \shorttitle{Mono-age populations trace the total potential}
-\shortauthors{Vera-Ciro}
+\shortauthors{Vera-Ciro \& Grand}
 
 \begin{document}
 
@@ -242,6 +242,10 @@
 \author{Carlos Vera-Ciro}
 \affiliation{Independent Researcher}
 \email{caverac@gmail.com}
+
+\author{Robert J. J. Grand}
+\affiliation{Astrophysics Research Institute, Liverpool John Moores University, 146 Brownlow Hill, Liverpool, L3 5RF, UK}
+\email{r.j.grand@ljmu.ac.uk}
 
 \begin{abstract}
 We test two models that relate the thickness of a population of stars of one age to its vertical
@@ -324,9 +328,9 @@ and test the tracer in potentials that match the measured local density.
 Section~\ref{sec:tracer} describes the two models, Section~\ref{sec:auriga} tests them on the
 Auriga populations and Section~\ref{sec:whole} on whole disks, Section~\ref{sec:milkyway} turns
 to the Milky Way, and Section~\ref{sec:discussion} discusses the consequences and the
-limitations. Each section opens with its result, so the opening paragraphs and
-Section~\ref{sec:conclusions} give the paper in brief; the appendices hold the details of the
-measurements and the checks.
+limitations. Each section that reports a result opens with it, so the opening paragraphs and
+Section~\ref{sec:conclusions} give the paper in brief, whereas the appendices hold the details
+of the measurements and the checks.
 
 \section{The tracer and the sheet}
 \label{sec:tracer}
@@ -366,8 +370,8 @@ the sheet through $z_0$.
 \label{sec:layer}
 
 A population of one age moves in a potential that it does not make, which changes how its
-thickness depends on its dispersion, but we can get insights from a simple model: 
-an isothermal layer of dispersion $\sigma_L$. The layer
+thickness depends on its dispersion. The simplest case is an isothermal layer of dispersion
+$\sigma_L$, to which we add populations that carry no mass. The layer
 makes its own potential, so its density is the sheet of Eq.~(\ref{eq:sheet}),
 $\mathrm{sech}^2(z/z_0)$ with $z_0 = \sigma_L^2/(\pi G\Sigma)$. It is also a tracer of that
 potential, so Eq.~(\ref{eq:tracer}) with $\sigz = \sigma_L$ gives the same density,
@@ -506,8 +510,8 @@ ones. Near the plane the potential is harmonic, $\dPhi = \Omega_z^2 z^2/2$, wher
 $\langle z^2\rangle = \langle v_z^2\rangle/\Omega_z^2$. The isothermal tracer obeys the same
 relation, so a cold population has the rms height of the tracer of its dispersion whether or not
 it is isothermal, whatever the shape of its velocity distribution. That shape still sets the
-shape of the density profile, which changes the fitted scale height by at most about 15 percent
-(Appendix~\ref{app:checks}). The hot populations reach heights where the potential is no longer
+shape of the density profile, which changes the fitted scale height by about 15 percent for the
+shapes that we tried (Appendix~\ref{app:checks}). The hot populations reach heights where the potential is no longer
 harmonic, so their heights depend on the potential as well as on the shape, and test the tracer
 strictly. The tracer predicts \hotTracer\ of the populations thicker than 1.5\kpc\ within 10
 percent, with a scatter that grows to \hottestTracerRms\ above 2.5\kpc.
@@ -540,7 +544,7 @@ Sheet & \sheetWithinTen & \sheetMedianPercentValue & \sheetScatter & \sheetTrend
 \begin{figure}
 \centering
 \includegraphics[width=\columnwidth]{paper-ratios.pdf}
-\caption{The isothermal tracer predicts the scale height of almost every Auriga population at every age, nearly as well as the vertical Jeans equation, whereas the self-gravitating sheet predicts young populations too thin and old ones too thick. Each point is the logarithm of a predicted over the measured scale height $\hZ$ of one of the \populations\ populations of 1\,Gyr of seven halos, against its median age $\tau$, for the tracer in the potential fitted to all the particles (top), the Jeans equation with the measured $\sigz(z)$ and tilt term (middle), and the sheet (bottom). Filled circles have $\sigz \le 60\kms$, hollow circles are hotter. Errors come from 300 bootstrap resamplings of the stars. The gray band marks agreement within 10 percent (See Table~\ref{tab:auriga} for the population counts.)}
+\caption{The isothermal tracer predicts the scale height of almost every Auriga population at every age, nearly as well as the vertical Jeans equation, whereas the self-gravitating sheet predicts young populations too thin and old ones too thick. Each point is the logarithm of a predicted over the measured scale height $\hZ$ of one of the \populations\ populations of 1\,Gyr of seven halos, against its median age $\tau$, for the tracer in the potential fitted to all the particles (top), the Jeans equation with the measured $\sigz(z)$ and tilt term (middle), and the sheet (bottom). Filled circles have $\sigz \le 60\kms$, hollow circles are hotter. Errors come from 300 bootstrap resamplings of the stars. The gray band marks agreement within 10 percent (see Table~\ref{tab:auriga} for the counts).}
 \label{fig:trends}
 \end{figure}
 
@@ -553,9 +557,8 @@ $\ln\hZ$ against $\ln\sigz$ over the ten populations is \etaRange, between the 1
 potential and the 2 of the sheet, because the populations reach beyond the harmonic core of the
 potential but not far into its linear rise. To see whether the tracer predicts these values, we
 place tracers of many dispersions in the fitted potential of a halo and measure their heights as
-we measure the populations, which gives the local slope of the tracer at every dispersion (gray
-lines in
-Figure~\ref{fig:eta}), which rises from about 1 at 10\kms, where a tracer stays in the harmonic
+we measure the populations. This gives the local slope of the tracer at every dispersion (gray
+lines in Figure~\ref{fig:eta}), which rises from about 1 at 10\kms, where a tracer stays in the harmonic
 core, to at most \curveEtaMax\ at the highest dispersions. Over the dispersions of the populations
 of each halo, the fitted $\eta$ agrees with the mean slope of this curve within two standard
 errors in \etaChordWithinTwo\ halos. The exception is Au19, whose old populations are thicker than
@@ -585,17 +588,22 @@ little mass far from the plane: its half-mass heights are a median of \halfMassT
 ones, at every age alike.
 
 Both errors come from the rise of the dispersion with height, because the Jeans equation removes
-them once it takes the dispersion measured at every height, whereas changing how the populations
-are selected or measured does not. The black diamonds of Figure~\ref{fig:checks} show both
+the first and reduces the second once it takes the dispersion measured at every height, whereas
+changing how the populations are selected or measured does neither. The black diamonds of Figure~\ref{fig:checks} show both
 halves of this argument. In its top panel, the diamond stays left of 0, by about the same
 amount, when we keep only the stars on disk orbits, use bins of 0.25\,Gyr, or keep the tails of
 the velocity distribution (Appendix~\ref{app:checks}), so the decline does not come from how the
 populations are selected or measured. In its bottom panel, the Jeans equation with the measured
 $\sigz(z)$ brings the diamond to 0, with $\gamma$ of \jeansSigmaTrendMeanTwo\
 (Table~\ref{tab:auriga}), so its heights show no decline with age. It also recovers the half-mass
-heights of \halfMassJeansSigmaWithinTen\ populations within 10 percent. The reason is in Eq.~(\ref{eq:jeansdensity}): the prefactor
-$\sigz^2(0)/\sigz^2(z)$ lowers the density wherever the dispersion has risen, which the tracer
-cannot do. In one halo, Au19, the populations older than 5\,Gyr are thicker than even the
+heights of \halfMassJeansSigmaWithinTen\ populations within 10 percent, against
+\halfMassTracerWithinTen\ for the tracer, and of \halfMassJeansWithinTen\ once it includes the
+tilt term. The reason is in Eq.~(\ref{eq:jeansdensity}), in which a dispersion that rises with
+height acts twice. The prefactor $\sigz^2(0)/\sigz^2(z)$ lowers the density where the
+dispersion has begun to rise, inside the window of the fit, which lowers the scale height of the
+populations of intermediate age. The larger $\sigz^2(z')$ in the exponent slows the fall of the
+density farther from the plane, which raises the half-mass height, whereas the tracer, with one
+dispersion, can do neither. In one halo, Au19, the populations older than 5\,Gyr are thicker than even the
 Jeans equation with $\sigz(z)$ predicts, and reach the measured heights only with the tilt term,
 which opposes the vertical force in this halo between 1 and 5\kpc.
 
@@ -714,10 +722,12 @@ potential of \citet{McMillan2017}, the ratio of the tracer to the counts shows n
 over 0-10\,Gyr on any of the three age scales, and the counted heights grow with the dispersion
 with the same $\eta$ as the heights of the tracer. The sheet, with the surface density of that
 potential within 1.1\kpc, predicts the youngest bins too thin and the oldest too thick, so its
-ratios rise with age with every survey.
+ratios rise with age with every survey. Over 2-10\,Gyr, the range in which the tracers of Auriga
+decline, the trends of the tracer have larger errors and depart from 0 by more than two standard
+errors only on the DistMass scale, with \distmassTracerTrendValueTwo.
 
-The tracer does fall short of the counts in that potential, by a factor that is nearly the same
-at every age, with medians up to \mwTracerMediansPercentBelow\ below the counts, against
+The tracer does fall short of the counts in that potential, by an amount that shows no trend
+with age, with medians up to \mwTracerMediansPercentBelow\ below the counts, against
 \tracerMedianPercentAbove\ above the measured heights in Auriga. The shortfall
 comes from the potential of \citet{McMillan2017}, which at the Sun has a midplane density of \mcmillanRhoZero\,$\Msun\,\mathrm{pc}^{-3}$, 20 percent above the
 $\rho_0 = 0.097 \pm 0.013\,\Msun\,\mathrm{pc}^{-3}$ of the census of \citet{McKee2015}, and a
@@ -953,7 +963,8 @@ rather than $\mathrm{age}^{2\beta_z}$.
 \item The populations are not exactly isothermal, because their dispersions rise with height. The
 rise makes the ratio of the height that the tracer predicts to the measured one decline slightly
 with age, and puts more mass far from the plane than the tracer predicts. The Jeans equation with
-the measured $\sigz(z)$ accounts for both, in Au19 only once it includes the tilt term.
+the measured $\sigz(z)$ removes the decline and, once it includes the tilt term, which Au19
+needs for both, recovers the mass far from the plane.
 \item Summed over ages, the tracers predict the heights of whole disks within 10 percent and follow
 their flare.
 \item Near the Sun, Gaia star counts split by LAMOST and APOGEE ages follow the tracer with no trend

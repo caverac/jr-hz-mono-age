@@ -55,7 +55,7 @@ SPHEROID_SIGMA_Z = 60.0  # km/s, the populations hotter than this are closer to 
 BAND = 0.1  # the agreement within 10 percent, |ln h_pred/h_Z| <= BAND, drawn as a gray band
 BAND_GRAY = "0.88"
 GUIDE_GRAY = "0.55"
-SURVEY_LABELS = {"lamost": "LAMOST", "apogee": "APOGEE (astroNN)", "apogee_distmass": "APOGEE (distmass)"}
+SURVEY_LABELS = {"lamost": "LAMOST", "apogee": "APOGEE (astroNN)", "apogee_distmass": "APOGEE (DistMass)"}
 SURVEY_MARKERS = {"lamost": "o", "apogee": "s", "apogee_distmass": "^"}
 
 
@@ -67,11 +67,6 @@ class PaperRecords:
     sums: list[TracerSumRecord]
     injection: Injection
     milky_way: MilkyWay
-
-
-def _label(halo: HaloAnalysis) -> str:
-    """Return the name of a halo, Au2 to Au27."""
-    return f"Au{halo.snapshot.halo}"
 
 
 def _range(halo: HaloAnalysis, lo: float, hi: float) -> AgeRange:
@@ -325,7 +320,7 @@ def milky_way_figure(records: PaperRecords) -> Figure:
         axes.set_ylabel(r"$\ln h_\mathrm{pred}/h_Z$")
         axes.text(0.05, 0.04, SURVEY_LABELS[survey.name], transform=axes.transAxes)
     first = np.atleast_1d(panels)[0]
-    first.fill_between([], [], [], color=GUIDE_GRAY, alpha=0.5, linewidth=0.0, label="tracer, admissible")
+    first.fill_between([], [], [], color=GUIDE_GRAY, alpha=0.5, linewidth=0.0, label="tracer, measured densities")
     first.legend(loc="upper left", ncols=1)
     np.atleast_1d(panels)[-1].set_xlabel(r"$\tau\ (\mathrm{Gyr})$")
     apply_house_style(fig)
@@ -377,7 +372,7 @@ def _slope_lines(axes: Axes, sigma: FloatArray, height: FloatArray, low: float, 
     pivot_s, pivot_h = float(np.exp(np.mean(np.log(sigma)))), float(np.exp(np.mean(np.log(height))))
     line = np.array([sigma.min(), sigma.max()])
     for slope, style, label in (
-        (low, "--", "tracer, admissible"),
+        (low, "--", "tracer, measured densities"),
         (high, "--", None),
         (1.0, ":", r"$\eta = 1$"),
     ):

@@ -26,7 +26,7 @@ export const MILKY_WAY_PATH = '/data/milky-way/milky-way.json'
 export const SURVEY_NAMES: Readonly<Record<string, string>> = {
   lamost: 'LAMOST',
   apogee: 'APOGEE (astroNN)',
-  apogee_distmass: 'APOGEE (distmass)'
+  apogee_distmass: 'APOGEE (DistMass)'
 }
 
 /** The name that the pages print for the survey `name` of the record. */
@@ -135,7 +135,7 @@ export const IMIG_HEIGHTS: readonly { readonly height: ImigHeight; readonly name
   { height: 'imigMass', name: 'Imig et al., by mass' },
   { height: 'imigCounts', name: 'Imig et al., by counts' },
   { height: 'countsAstronn', name: 'APOGEE (astroNN) counts' },
-  { height: 'countsDistmass', name: 'APOGEE (distmass) counts' }
+  { height: 'countsDistmass', name: 'APOGEE (DistMass) counts' }
 ]
 
 /** One age bin of Imig et al.: its four h_Z (kpc), the sigma_z and tracer of its ages, the tracer over each h_Z. */
