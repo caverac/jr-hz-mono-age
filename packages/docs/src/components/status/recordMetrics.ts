@@ -58,8 +58,9 @@ function mostInfluential(d: JrRelationData): LeftOut {
   return d.leaveOneOut.reduce((best, left) => (shift(left) > shift(best) ? left : best))
 }
 
+/** The slope of a line with its error and its unit, km/s, inside the math so that the paper and the pages agree. */
 function lineText(line: Line): string {
-  return `${plusMinus(line.slope, line.slopeErr, 0, false)} km/s`
+  return `\${${line.slope.toFixed(0)} \\pm ${line.slopeErr.toFixed(0)}}\\,\\mathrm{km\\,s^{-1}}$`
 }
 
 /** The growth of a height with sigma_z, h_Z proportional to sigma_z^slope, with its error. */

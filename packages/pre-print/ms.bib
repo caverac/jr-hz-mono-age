@@ -11,6 +11,11 @@
 % three A&A papers without a DOI were checked against their scanned first page on the ADS
 % article server, and Ting & Rix (2026) against the arXiv API.
 
+% aasjournalv7.bst writes a first initial and a blank before every surname of a citation label,
+% so an author with a single name, such as a collaboration, starts with a blank: "( Gaia
+% Collaboration et al. 2016)". \nolead, which ms.tex defines, removes that blank where the label
+% is typeset.
+
 @ARTICLE{Spitzer1942,
   author  = {{Spitzer}, Jr., L.},
   title   = {The Dynamics of the Interstellar Medium. III. Galactic Distribution},
@@ -19,13 +24,6 @@
   volume  = {95},
   pages   = {329},
   doi     = {10.1086/144407},
-}
-
-@BOOK{BinneyTremaine2008,
-  author    = {{Binney}, J. and {Tremaine}, S.},
-  title     = {Galactic Dynamics: Second Edition},
-  publisher = {Princeton Univ. Press},
-  year      = {2008},
 }
 
 @ARTICLE{Palicio2025,
@@ -48,33 +46,6 @@
   volume  = {692},
   pages   = {A167},
   doi     = {10.1051/0004-6361/202452294},
-}
-
-@ARTICLE{Sun2025,
-  author  = {{Sun}, W. and {Shen}, H. and {Jiang}, B. and {Liu}, X.},
-  title   = {The Age-velocity Dispersion Relations of the Galactic Disk as Revealed by the LAMOST-Gaia Red Clump Stars},
-  journal = {ApJ},
-  year    = {2025},
-  volume  = {979},
-  pages   = {103},
-}
-
-@ARTICLE{AumerBinneySchonrich2016,
-  author  = {{Aumer}, M. and {Binney}, J. and {Sch\"onrich}, R.},
-  title   = {Age-velocity dispersion relations and heating histories in disc galaxies},
-  journal = {MNRAS},
-  year    = {2016},
-  volume  = {462},
-  pages   = {1697},
-}
-
-@ARTICLE{VeraCiro2016imprint,
-  author  = {{Vera-Ciro}, C. and {D'Onghia}, E. and {Navarro}, J.~F.},
-  title   = {The Imprint of Radial Migration on the Vertical Structure of Galaxy Disks},
-  journal = {ApJ},
-  year    = {2016},
-  volume  = {833},
-  pages   = {42},
 }
 
 @ARTICLE{Grand2017,
@@ -142,18 +113,8 @@
   doi     = {10.1111/j.1365-2966.2012.21757.x},
 }
 
-@ARTICLE{Fattahi2019,
-  author  = {{Fattahi}, A. and {Belokurov}, V. and {Deason}, A.~J. and others},
-  title   = {The origin of galactic metal-rich stellar halo components with highly eccentric orbits},
-  journal = {MNRAS},
-  year    = {2019},
-  volume  = {484},
-  pages   = {4471},
-  doi     = {10.1093/mnras/stz159},
-}
-
 @ARTICLE{Gaia2016,
-  author  = {{Gaia Collaboration} and {Prusti}, T. and {de Bruijne}, J.~H.~J. and others},
+  author  = {{\nolead Gaia Collaboration} and {Prusti}, T. and {de Bruijne}, J.~H.~J. and others},
   title   = {The Gaia mission},
   journal = {A\&A},
   year    = {2016},
@@ -163,7 +124,7 @@
 }
 
 @ARTICLE{Gaia2023,
-  author  = {{Gaia Collaboration} and {Vallenari}, A. and {Brown}, A.~G.~A. and others},
+  author  = {{\nolead Gaia Collaboration} and {Vallenari}, A. and {Brown}, A.~G.~A. and others},
   title   = {Gaia Data Release 3. Summary of the content and survey properties},
   journal = {A\&A},
   year    = {2023},
@@ -193,7 +154,7 @@
 }
 
 @ARTICLE{Abdurrouf2022,
-  author  = {{Abdurro'uf} and {Accetta}, K. and {Aerts}, C. and others},
+  author  = {{\nolead Abdurro'uf} and {Accetta}, K. and {Aerts}, C. and others},
   title   = {The Seventeenth Data Release of the Sloan Digital Sky Surveys: Complete Release of MaNGA, MaStar, and APOGEE-2 Data},
   journal = {ApJS},
   year    = {2022},
@@ -606,16 +567,6 @@
   doi     = {10.1093/mnras/stac094},
 }
 
-@ARTICLE{Palicio2023,
-  author  = {{Palicio}, P.~A. and {Recio-Blanco}, A. and {Poggio}, E. and others},
-  title   = {Spiral-like features in the disc revealed by Gaia DR3 radial actions},
-  journal = {A\&A},
-  year    = {2023},
-  volume  = {670},
-  pages   = {L7},
-  doi     = {10.1051/0004-6361/202245026},
-}
-
 @ARTICLE{JustJahreiss2010,
   author  = {{Just}, A. and {Jahrei{\ss}}, H.},
   title   = {Towards a fully consistent Milky Way disc model - I. The local model based on kinematic and photometric data},
@@ -690,4 +641,15 @@
   year    = {2026},
   pages   = {arXiv:2608.12156},
   eprint  = {2608.12156},
+}
+
+% Added on 2026-11-11.
+% The companion paper has no journal reference yet, so "in press" stands in the journal field,
+% the one field after the title that aasjournalv7.bst prints for an entry without a volume.
+% Complete the entry when the paper has a reference.
+@ARTICLE{VeraCiro2026,
+  author  = {{Vera-Ciro}, C.},
+  title   = {An Analytic Origin for the Provenance Bias in Radial Migration: A Vertical Form Factor, Corotation Trapping, and the Spiral $J_R$--$h_Z$ Relation},
+  journal = {in press},
+  year    = {2026},
 }

@@ -18,6 +18,9 @@
 \newcommand{\Gyr}{\ensuremath{\,\mathrm{Gyr}}}
 \newcommand{\Msun}{\ensuremath{M_\odot}}
 \newcommand{\dPhi}{\ensuremath{\Delta\Phi}}
+% Removes the blank that aasjournalv7.bst puts before an author with a single name, such as a
+% collaboration, in a citation label (see ms.bib). Robust, so that it survives the .aux file.
+\DeclareRobustCommand{\nolead}{\ifhmode\unskip\fi}
 
 % BEGIN NUMBERS
 % Written by `yarn paper:numbers` in packages/docs from the records under assets/data/,
@@ -202,7 +205,7 @@
 \newcommand{\sigmaRisePopulations}{70 of 70}
 \newcommand{\sigmaRiseTwiceHeight}{$1.27$, with a range of $1.02$ to $1.73$}
 \newcommand{\sigmaSurf}{$77.4$}
-\newcommand{\slopeScaled}{${72 \pm 28}$ km/s}
+\newcommand{\slopeScaled}{${72 \pm 28}\,\mathrm{km\,s^{-1}}$}
 \newcommand{\snapshotWithinPercent}{$5$ percent}
 \newcommand{\sumMixtureMedianPercentBelow}{$2$ percent}
 \newcommand{\sumMixtureWithinPercent}{$8$ percent}
@@ -227,7 +230,7 @@
 \newcommand{\windowLowExponentialMedianPercent}{$0$ percent}
 \newcommand{\windowLowHalosMedianPercent}{$-9$ percent}
 \newcommand{\windowLowSechTwoMedianPercent}{$-12$ percent}
-\newcommand{\withoutInfluentialScaled}{${25 \pm 15}$ km/s}
+\newcommand{\withoutInfluentialScaled}{${25 \pm 15}\,\mathrm{km\,s^{-1}}$}
 \newcommand{\youngHeights}{$0.40$ to $0.62$}
 \newcommand{\zLimRange}{$0.5$ to $2.5$}
 % END NUMBERS
@@ -314,7 +317,7 @@ whereas the inverse problem takes the heights as data.
 Which of the two models holds for a population of one age also decides how the relation between
 radial action and scale height, which \citet{Jia2023} find in the Milky Way, \citet{Jia2024} in an
 $N$-body disk and \citet{Palicio2025} across 23 simulated disks, changes with age. Its slope has been derived for a whole disk from the
-radial action of an epicycle and the scale height of a sheet (C.~Vera-Ciro, in press), so for a
+radial action of an epicycle and the scale height of a sheet \citep{VeraCiro2026}, so for a
 single population it depends on which vertical model holds.
 
 Here we test the tracer and the sheet population by population. In seven disks of the Auriga
@@ -707,7 +710,7 @@ We fit $\hZ$ to the counts as in Section~\ref{sec:estimator}, and put the tracer
 the Jeans equation through the same counts, slice by slice, so that a predicted and a measured
 height are fitted the same way. The dispersion $\sigz$ of a population comes from its giants
 within 0.3\kpc\ of the plane in the solar annulus $7.5 < R < 9\kpc$, with the Sun at
-$R_0 = \rZero\kpc$. Errors come from \nBootstrap\ bootstrap draws of the Gaia stars, their matches
+$R_0 = {}$\rZero\kpc. Errors come from \nBootstrap\ bootstrap draws of the Gaia stars, their matches
 and the kinematic stars. Appendix~\ref{app:sample} gives the selection of the sample and two
 checks of it: doubling the variance of the age errors leaves the results below in place, and
 splitting the matches at their median magnitude, which tests for a targeting by age, moves
@@ -717,7 +720,7 @@ splitting the matches at their median magnitude, which tests for a targeting by 
 \label{sec:mwtracer}
 
 In the Milky Way, as in Auriga, the tracer follows how the heights of the populations change with
-age, whereas the sheet does not (Figure~\ref{fig:milkyway}, Table~\ref{tab:milkyway}). In the
+age (Figure~\ref{fig:milkyway}), whereas the sheet does not (Table~\ref{tab:milkyway}). In the
 potential of \citet{McMillan2017}, the ratio of the tracer to the counts shows no trend with age
 over 0-10\,Gyr on any of the three age scales, and the counted heights grow with the dispersion
 with the same $\eta$ as the heights of the tracer. The sheet, with the surface density of that
