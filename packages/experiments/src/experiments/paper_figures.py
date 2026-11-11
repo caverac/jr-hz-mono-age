@@ -9,7 +9,8 @@ stacked (:mod:`experiments._plotting`):
 2. ``ratios``: the tracer, the Jeans equation with the tilt term and the sheet over the
    measured h_Z, against age, filled for the disk populations and hollow for those hotter
    than ``SPHEROID_SIGMA_Z``;
-3. ``checks``: the trend of each check over 2-10 Gyr, halo by halo;
+3. ``checks``: the trend over 2-10 Gyr of the tracer, of each check of its selection and
+   measurement and of the Jeans equation, halo by halo, with the mean of the halos;
 4. ``flare``: the whole-disk h_Z of each ring and the sum of tracers over it;
 5. ``milky_way``: the tracer over the counts of each survey, in McMillan (2017) and across
    the admissible potentials, with the Jeans equation;
@@ -33,7 +34,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
-from matplotlib.ticker import FixedLocator, FormatStrFormatter, NullFormatter
+from matplotlib.ticker import FixedLocator, FormatStrFormatter, NullFormatter, NullLocator
 from numpy.typing import NDArray
 
 from experiments._plotting import apply_house_style
@@ -133,8 +134,17 @@ def _errorbar(  # pylint: disable=too-many-arguments,too-many-positional-argumen
     )
 
 
+# The two limits of eta that the eta figure marks, each with the model that has it.
+ETA_LIMITS: tuple[tuple[float, str], ...] = ((1.0, "tracer, harmonic potential"), (2.0, "sheet"))
+ETA_LABEL_SIGMA_Z = 5.5  # km/s, where the label of a limit starts
+ETA_LABEL_OFFSET = 2.0  # pt, the gap between the line of a limit and its label below it
+
+
 def eta_figure(records: PaperRecords) -> Figure:
-    """Return the local slope of the tracer of each halo, and the eta fitted to its populations."""
+    """Return the local slope of the tracer of each halo, and the eta fitted to its populations.
+
+    Dashed lines mark the two limits of eta, each labeled below with the model that has it.
+    """
     fig, axes = plt.subplots(figsize=(WIDTH, 2.8))
     for halo in records.halos:
         curve = halo.tracer_curve
@@ -144,8 +154,11 @@ def eta_figure(records: PaperRecords) -> Figure:
         center = float(np.exp(np.mean(np.log(sigma))))
         axes.plot([sigma.min(), sigma.max()], [eta.value, eta.value], "-", color=INK, linewidth=ERROR_WIDTH)
         _errorbar(axes, np.array([center]), np.array([eta.value]), np.array([eta.err]), "o", True, None)
-    for level, style in ((1.0, ":"), (2.0, "--")):
-        axes.axhline(level, color=INK, linestyle=style, linewidth=LINE_WIDTH)
+    for level, label in ETA_LIMITS:
+        axes.axhline(level, color=INK, linestyle="--", linewidth=LINE_WIDTH)
+        axes.annotate(
+            label, (ETA_LABEL_SIGMA_Z, level), xytext=(0.0, -ETA_LABEL_OFFSET), textcoords="offset points", va="top"
+        )
     _log_axis(axes, "x", 5.0, 150.0)
     axes.set_ylim(0.9, 2.1)
     axes.set_xlabel(r"$\sigma_z\ (\mathrm{km\,s^{-1}})$")
@@ -186,15 +199,23 @@ def ratios_figure(records: PaperRecords) -> Figure:
     return fig
 
 
-CHECKS: tuple[tuple[str, str, bool, Callable[[HaloAnalysis], tuple[float, float]]], ...] = (
-    ("tracer", "o", True, lambda h: _trend(_range(h, 2.0, 10.0).trends["tracer"])),
-    ("disk stars", "o", False, lambda h: _check_trend(h.checks.disk, False)),
-    ("bins of 0.25 Gyr", "s", True, lambda h: _check_trend(h.checks.fine, False)),
-    (r"unclipped $\sigma_z$", "s", False, lambda h: _check_trend(h.checks.all_stars, True)),
-    ("half-mass", "^", True, lambda h: _trend(_range(h, 2.0, 10.0).trends["half_mass_tracer"])),
-    (r"Jeans, $\sigma_z(z)$", "D", True, lambda h: _trend(_range(h, 2.0, 10.0).trends["jeans_sigma"])),
-    ("Jeans, tilt", "D", False, lambda h: _trend(_range(h, 2.0, 10.0).trends["jeans"])),
+CheckGetter = Callable[[HaloAnalysis], tuple[float, float]]
+
+# The trends over 2-10 Gyr that the checks figure draws, one group of rows each: the tracer and
+# the checks of how the populations are selected and measured, then the Jeans equation.
+SELECTION_CHECKS: tuple[tuple[str, CheckGetter], ...] = (
+    ("tracer", lambda h: _trend(_range(h, 2.0, 10.0).trends["tracer"])),
+    ("disk stars", lambda h: _check_trend(h.checks.disk, False)),
+    ("bins of 0.25 Gyr", lambda h: _check_trend(h.checks.fine, False)),
+    (r"unclipped $\sigma_z$", lambda h: _check_trend(h.checks.all_stars, True)),
+    ("half-mass heights", lambda h: _trend(_range(h, 2.0, 10.0).trends["half_mass_tracer"])),
 )
+JEANS_CHECKS: tuple[tuple[str, CheckGetter], ...] = (
+    (r"Jeans, $\sigma_z(z)$", lambda h: _trend(_range(h, 2.0, 10.0).trends["jeans_sigma"])),
+    ("Jeans, tilt", lambda h: _trend(_range(h, 2.0, 10.0).trends["jeans"])),
+)
+EXCEPTION_HALO = 19  # Au19, whose old populations need the tilt term in the Jeans equation
+GROUP_HALF_HEIGHT = 0.36  # the rows of a group span its center +/- this, in units of the group spacing
 
 
 def _trend(trend: Trend) -> tuple[float, float]:
@@ -208,24 +229,55 @@ def _check_trend(check: CheckSet, unclipped: bool) -> tuple[float, float]:
     return _trend(found.tracer_unclipped if unclipped else found.tracer)
 
 
-def checks_figure(records: PaperRecords) -> Figure:
-    """Return the trend of the tracer over 2-10 Gyr in every halo, in the main measurement and in each check."""
-    fig, axes = plt.subplots(figsize=(WIDTH, 4.3))
-    rows = np.arange(len(records.halos), dtype=np.float64)
-    offsets = np.linspace(-0.3, 0.3, len(CHECKS))
-    for (label, marker, filled, get), offset in zip(CHECKS, offsets, strict=True):
-        values = np.array([get(halo) for halo in records.halos])
+def inverse_variance_mean(values: FloatArray) -> tuple[float, float]:
+    """Return the mean of the first column of *values*, weighted by the inverse squares of the second, and its error."""
+    weights = 1.0 / values[:, 1] ** 2
+    total = float(np.sum(weights))
+    return float(np.sum(values[:, 0] * weights) / total), float(1.0 / np.sqrt(total))
+
+
+def _check_group(axes: Axes, group: Sequence[tuple[str, CheckGetter]], halos: list[HaloAnalysis]) -> None:
+    """Draw one group of rows per check of *group*: a row per halo, Au2 at the top, and their mean below them."""
+    slots = np.linspace(-GROUP_HALF_HEIGHT, GROUP_HALF_HEIGHT, len(halos) + 1)
+    exception = np.array([halo.snapshot.halo == EXCEPTION_HALO for halo in halos])
+    for row, (_, get) in enumerate(group):
+        values = np.array([get(halo) for halo in halos])
+        y = row + slots[:-1]
+        mean, err = inverse_variance_mean(values)
+        for keep, filled, label in ((~exception, False, "halo"), (exception, True, f"Au{EXCEPTION_HALO}")):
+            axes.errorbar(
+                values[keep, 0], y[keep], xerr=values[keep, 1], fmt="o", color=INK,
+                markerfacecolor=INK if filled else "white", markersize=MARKER_SIZE, capsize=CAP_SIZE,
+                linewidth=ERROR_WIDTH, label=label if row == 0 else None,
+            )  # fmt: skip
         axes.errorbar(
-            values[:, 0], rows + offset, xerr=values[:, 1], fmt=marker, color=INK,
-            markerfacecolor=INK if filled else "white", markersize=MARKER_SIZE, capsize=CAP_SIZE,
-            linewidth=ERROR_WIDTH, label=label,
+            [mean], [row + slots[-1]], xerr=[err], fmt="D", color=INK, markersize=MARKER_SIZE, capsize=CAP_SIZE,
+            linewidth=LINE_WIDTH, label="mean of the halos" if row == 0 else None,
         )  # fmt: skip
     axes.axvline(0.0, color=INK, linewidth=LINE_WIDTH)
-    axes.set_yticks(rows, [_label(h) for h in records.halos])
-    axes.set_ylim(rows[-1] + 0.6, -0.6)
-    axes.set_xlabel(r"$d\ln(h_\mathrm{pred}/h_Z)/d\ln\tau$, 2-10 Gyr")
-    axes.legend(loc="upper center", bbox_to_anchor=(0.5, -0.13), ncols=2)
+    axes.set_yticks(np.arange(len(group)), [label for label, _ in group])
+    axes.set_ylim(len(group) - 0.5, -0.5)
+
+
+def checks_figure(records: PaperRecords) -> Figure:
+    """Return the trend over 2-10 Gyr of the tracer, of each check and of the Jeans equation, halo by halo.
+
+    The top panel holds the tracer and the checks of how the populations are selected and
+    measured, the bottom panel the Jeans equation with the measured sigma_z(z), without and with
+    the tilt term. Each check is a group of rows, one per halo with Au19 filled, and the mean
+    of the halos weighted by their inverse variances.
+    """
+    fig, (top, bottom) = plt.subplots(
+        2, 1, sharex=True, figsize=(WIDTH, 4.8), height_ratios=[len(SELECTION_CHECKS), len(JEANS_CHECKS)]
+    )
+    _check_group(top, SELECTION_CHECKS, records.halos)
+    _check_group(bottom, JEANS_CHECKS, records.halos)
+    bottom.set_xlabel(r"$d\ln(h_\mathrm{pred}/h_Z)/d\ln\tau$, 2-10 Gyr")
+    bottom.legend(loc="upper center", bbox_to_anchor=(0.5, -0.36), ncols=3)
     _style_with_legend_below(fig)
+    for axes in (top, bottom):
+        axes.yaxis.set_minor_locator(NullLocator())
+        axes.tick_params(axis="y", which="major", left=False, right=False)
     return fig
 
 

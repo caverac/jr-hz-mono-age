@@ -19,7 +19,14 @@ import {
   type LeftOut,
   type Line
 } from '@site/src/components/status/jrRelation'
-import { agrees, andList, extent, median, trendText } from '@site/src/components/status/metrics'
+import {
+  agrees,
+  andList,
+  extent,
+  median,
+  trendText,
+  trendValueText
+} from '@site/src/components/status/metrics'
 import {
   boxText,
   type CellRatio,
@@ -411,6 +418,18 @@ export const MW_METRICS = {
   apogeeTracerTrend2: (d: MilkyWayData) => trendText(range(d, 'apogee', 2).tracer),
   distmassTracerTrend0: (d: MilkyWayData) => trendText(range(d, 'apogee_distmass', 0).tracer),
   distmassTracerTrend2: (d: MilkyWayData) => trendText(range(d, 'apogee_distmass', 2).tracer),
+  lamostTracerTrendValue0: (d: MilkyWayData) => trendValueText(range(d, 'lamost', 0).tracer),
+  apogeeTracerTrendValue0: (d: MilkyWayData) => trendValueText(range(d, 'apogee', 0).tracer),
+  distmassTracerTrendValue0: (d: MilkyWayData) =>
+    trendValueText(range(d, 'apogee_distmass', 0).tracer),
+  lamostTracerTrendValue2: (d: MilkyWayData) => trendValueText(range(d, 'lamost', 2).tracer),
+  apogeeTracerTrendValue2: (d: MilkyWayData) => trendValueText(range(d, 'apogee', 2).tracer),
+  distmassTracerTrendValue2: (d: MilkyWayData) =>
+    trendValueText(range(d, 'apogee_distmass', 2).tracer),
+  lamostSheetTrendValue0: (d: MilkyWayData) => trendValueText(range(d, 'lamost', 0).sheet),
+  apogeeSheetTrendValue0: (d: MilkyWayData) => trendValueText(range(d, 'apogee', 0).sheet),
+  distmassSheetTrendValue0: (d: MilkyWayData) =>
+    trendValueText(range(d, 'apogee_distmass', 0).sheet),
   lamostEta: (d: MilkyWayData) => etaText(range(d, 'lamost', 0).eta),
   apogeeEta: (d: MilkyWayData) => etaText(range(d, 'apogee', 0).eta),
   distmassEta: (d: MilkyWayData) => etaText(range(d, 'apogee_distmass', 0).eta),

@@ -305,6 +305,7 @@ export const STATUS_METRICS = {
   jeansWithin10: (d: StatusData) => String(within(d, 'jeans', 0.1)),
   jeansSigmaMedian: (d: StatusData) => fixed(median(ratios(d, 'jeansSigma'))),
   jeansMedian: (d: StatusData) => fixed(median(ratios(d, 'jeans'))),
+  sheetMedian: (d: StatusData) => fixed(median(ratios(d, 'sheet'))),
   jeansSigmaNegative2: (d: StatusData) => {
     const values = trendsOf(d, 'jeansSigma', 2).map((t) => t.value)
     return `${values.filter((v) => v < 0).length} of the ${values.length}`
@@ -327,6 +328,7 @@ export const STATUS_METRICS = {
     const rises = populations(d).map(sigmaRiseAt2h)
     return `${fixed(median(rises))}, with a range of ${between(extent(rises))}`
   },
+  sigmaRiseMedian: (d: StatusData) => fixed(median(populations(d).map(sigmaRiseAt2h))),
   sigmaRisePopulations: (d: StatusData) => {
     const rises = populations(d).map(sigmaRiseAt2h)
     return `${rises.filter((r) => r > 1).length} of ${rises.length}`
@@ -358,6 +360,7 @@ export const STATUS_METRICS = {
   tracerTrendMean2: (d: StatusData) => meanTrend(d, 'tracer', 2),
   jeansSigmaTrendMean2: (d: StatusData) => meanTrend(d, 'jeansSigma', 2),
   jeansTrendMean2: (d: StatusData) => meanTrend(d, 'jeans', 2),
+  sheetTrendMean2: (d: StatusData) => meanTrend(d, 'sheet', 2),
   residualRange: (d: StatusData) => between(extent(d.halos.map((h) => residualAt(h, 1))), 0),
   // A bound in (km/s)^2, rounded up to the next ten.
   residualMax: (d: StatusData) =>
@@ -612,6 +615,11 @@ export const STATUS_METRICS = {
     between(extent(d.halos.flatMap((h) => h.ranges.map((r) => r.eta.value)))),
   tracerRms: (d: StatusData) => percent(rms(ratios(d, 'tracer'))),
   jeansRms: (d: StatusData) => percent(rms(ratios(d, 'jeans'))),
+  // The scatters as bare percentages, for the columns of a table.
+  tracerScatter: (d: StatusData) => fixed(100 * rms(ratios(d, 'tracer')), 1),
+  jeansSigmaScatter: (d: StatusData) => fixed(100 * rms(ratios(d, 'jeansSigma')), 1),
+  jeansScatter: (d: StatusData) => fixed(100 * rms(ratios(d, 'jeans')), 1),
+  sheetScatter: (d: StatusData) => fixed(100 * rms(ratios(d, 'sheet')), 1),
   jeansRange: (d: StatusData) => between(extent(ratios(d, 'jeans'))),
   coldTracer: (d: StatusData) => within10Of(ratiosWhere(d, 'tracer', isCold)),
   coldTracerRms: (d: StatusData) => percent(rms(ratiosWhere(d, 'tracer', isCold))),
