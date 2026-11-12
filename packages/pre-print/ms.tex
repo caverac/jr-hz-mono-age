@@ -263,9 +263,9 @@ potential of all the mass rather than by its own. In that potential the thicknes
 $\sigz^\eta$, with $\eta$ of \etaRange\ rather than 2, so it grows with age more slowly than the
 sheet predicts. Summed over ages, the tracers also reproduce the thickness of whole disks and
 their flaring. Near the Sun, Gaia star counts split by LAMOST and APOGEE ages follow the tracer
-with no trend with age. They match it in potentials with the measured local density, and measure
-that density themselves as \inversionRhoZero\,$\Msun\,\mathrm{pc}^{-3}$ with the three age
-scales, consistent with the $0.097 \pm 0.013\,\Msun\,\mathrm{pc}^{-3}$ of the local census of
+with no trend with age. The counted heights match those of the tracer in potentials that have
+the measured local density. Fitted for that density instead, the counts give
+\inversionRhoZero\,$\Msun\,\mathrm{pc}^{-3}$ on the three age scales, consistent with the $0.097 \pm 0.013\,\Msun\,\mathrm{pc}^{-3}$ of the local census of
 McKee et al. (2015). The heights of Imig et al. (2025) agree with ours in the median but grow
 more slowly with age.
 \end{abstract}
@@ -357,11 +357,11 @@ z_0 = \frac{\sigz^2}{\pi G \Sigma},
 \label{eq:sheet}
 \end{equation}
 so the sheet is the tracer of a population that makes its own potential. For a population of one
-age we take $\Sigma$ as the surface density of all the mass within $|z| < 1.1\kpc$. This is the
-height below which the surface density near the Sun is usually quoted, since
-\citet{KuijkenGilmore1991} measured the vertical force there, and the one of the measurement of
-\citet{BovyRix2013} that we use in Section~\ref{sec:milkyway}, so that $\Sigma$ means the same in
-Auriga and in the Milky Way. Writing $\hZ$ for the scale height of a population, which
+age we take $\Sigma$ as the surface density of all the mass within $|z| < 1.1\kpc$. We choose
+this height because the surface density near the Sun is usually quoted within it, since
+\citet{KuijkenGilmore1991} measured the vertical force there. The measurement of
+\citet{BovyRix2013} that we use in Section~\ref{sec:milkyway} is quoted within it as well, so
+$\Sigma$ means the same in Auriga and in the Milky Way. Writing $\hZ$ for the scale height of a population, which
 Section~\ref{sec:estimator} defines, the sheet thus predicts $\hZ \propto \sigz^2$ for every
 population of a disk. Far above $z_0$ the sheet falls as an exponential of scale height
 $h = z_0/2$, which is why the relation is also written $\sigz^2 = 2\pi G \Sigma h$. This $h$
@@ -474,12 +474,12 @@ with AGAMA \citep{Vasiliev2019}. The populations are the star particles of the a
 $7.5 < R < 9\kpc$ in ten bins of 1\,Gyr of age, from 0 to 10\,Gyr, \populations\ in all. For each
 we measure two things: $\sigz$, the dispersion of $v_z$ of the stars within 0.3\kpc\ of the
 plane, and $\hZ$, the scale height of all its stars. Each of the three models
-then predicts $\hZ$ from its own inputs. The tracer takes $\sigz$ with the fitted potential at
-the radius of the annulus. The sheet takes $\sigz$ with the surface density of the annulus within
-$|z| < 1.1\kpc$. The Jeans equation takes the same fitted potential as the tracer but, in place
+then predicts $\hZ$ from its own inputs. The tracer takes $\sigz$ and the fitted potential at
+the radius of the annulus, and predicts the height that we call $h_\mathrm{tracer}$. The sheet
+takes $\sigz$ and the surface density of the annulus within $|z| < 1.1\kpc$. The Jeans equation takes the same fitted potential as the tracer but, in place
 of the single $\sigz$, the dispersion measured at every height, together with the tilt term.
-After that, every prediction passes through the same estimator of the height
-as the stars.
+The density profile that each model predicts is then fitted with the same estimator of the
+height as the stars, which gives its predicted height $h_\mathrm{pred}$.
 
 Errors come from 300 bootstrap resamplings of the stars of each bin. The figures plot the logarithm of a ratio of heights, so we quote the difference between two
 heights $h_1$ and $h_2$ as the percentage $100\ln(h_1/h_2)$, which is positive when $h_1$ is the
@@ -511,8 +511,8 @@ mass, and that potential, not their own, sets how far from the plane they reach.
 Part of this agreement is guaranteed, so the cold populations test the tracer less than the hot
 ones. Near the plane the potential is harmonic, $\dPhi = \Omega_z^2 z^2/2$, where the vertical virial theorem fixes the rms height of any steady population by its dispersion alone,
 $\langle z^2\rangle = \langle v_z^2\rangle/\Omega_z^2$. The isothermal tracer obeys the same
-relation, so a cold population has the rms height of the tracer of its dispersion whether or not
-it is isothermal, whatever the shape of its velocity distribution. That shape still sets the
+relation, so a cold population has the same rms height as the tracer with its dispersion, whatever the
+shape of its velocity distribution. That shape still sets the
 shape of the density profile, which changes the fitted scale height by about 15 percent for the
 shapes that we tried (Appendix~\ref{app:checks}). The hot populations reach heights where the potential is no longer
 harmonic, so their heights depend on the potential as well as on the shape, and test the tracer
@@ -559,7 +559,7 @@ each potential prescribes (Figure~\ref{fig:eta}). Across the seven halos, the sl
 $\ln\hZ$ against $\ln\sigz$ over the ten populations is \etaRange, between the 1 of a harmonic
 potential and the 2 of the sheet, because the populations reach beyond the harmonic core of the
 potential but not far into its linear rise. To see whether the tracer predicts these values, we
-place tracers of many dispersions in the fitted potential of a halo and measure their heights as
+place tracers with many dispersions in the fitted potential of a halo and measure their heights as
 we measure the populations. This gives the local slope of the tracer at every dispersion (gray
 lines in Figure~\ref{fig:eta}), which rises from about 1 at 10\kms, where a tracer stays in the harmonic
 core, to at most \curveEtaMax\ at the highest dispersions. Over the dispersions of the populations
@@ -599,7 +599,7 @@ the velocity distribution (Appendix~\ref{app:checks}), so the decline does not c
 populations are selected or measured. In its bottom panel, the Jeans equation with the measured
 $\sigz(z)$ brings the diamond to 0, with $\gamma$ of \jeansSigmaTrendMeanTwo\
 (Table~\ref{tab:auriga}), so its heights show no decline with age. It also recovers the half-mass
-heights of \halfMassJeansSigmaWithinTen\ populations within 10 percent, against
+heights of \halfMassJeansSigmaWithinTen\ populations within 10 percent, compared with
 \halfMassTracerWithinTen\ for the tracer, and of \halfMassJeansWithinTen\ once it includes the
 tilt term. The reason is in Eq.~(\ref{eq:jeansdensity}), in which a dispersion that rises with
 height acts twice. The prefactor $\sigz^2(0)/\sigz^2(z)$ lowers the density where the
@@ -640,14 +640,14 @@ of coeval populations scattered by molecular clouds that depart from the isother
 An isothermal population has $b = 1$ only where the potential is harmonic, and a larger $b$, up
 to $4/3$, where the potential grows linearly with height (Appendix~\ref{app:checks}). We
 therefore compare the $b$ fitted to the actions of each population with $b_\mathrm{iso}$, the $b$
-of the isothermal tracer of its $\sigz$ in the same potential, fitted in the same way.
+of an isothermal tracer with the same $\sigz$ in the same potential, fitted in the same way.
 
 In the \coevalCount\ populations whose orbits stay within our grid of heights, $b$ exceeds
 $b_\mathrm{iso}$ in every one, by a median of \bExcessMedian. The actions of the Auriga
 populations thus have heavier tails than those of an isothermal population of the same midplane
 dispersion, as their half-mass heights showed, and depart from it away from the thin layer rather
 than toward it. The heights say the same: a population with $b = 1/2$ and the $\sigz$ of each bin
-predicts only \coevalWithinTen\ of these heights within 10 percent, against
+predicts only \coevalWithinTen\ of these heights within 10 percent, compared with
 \coevalTracerWithinTen\ for the tracer. This is not surprising, because the star-forming gas of
 Auriga is a two-phase medium described by a subgrid model rather than resolved molecular clouds
 \citep{Grand2017}, so these disks have no thin layer of scatterers. Resolved clouds would add
@@ -667,17 +667,16 @@ sum can be tested against heights measured independently.
 
 We split the disk of each halo into rings of 1\kpc\ over the radial range that
 \citet[Table~1]{Palicio2025} analyze, and each ring into bins of 1\,Gyr from 0 to 14\,Gyr, so that
-a population is here the stars of one ring and one bin of ages. Each enters the sum as the tracer
-of its own midplane dispersion, in the fitted potential at the center of its ring, with the
-current mass of its stars. We fit the scale height of the summed profile, $h_\mathrm{sum}$, in the
+a population is here the stars of one ring and one bin of ages. Each enters the sum as a tracer
+with its own midplane dispersion, in the fitted potential at the center of its ring, weighted by
+the current mass of its stars. We fit the scale height of the summed profile, $h_\mathrm{sum}$, in the
 same window as the measured $\hZ$ of all the stars of the same region.
 
 Over whole disks, $h_\mathrm{sum}$ is within \sumMixtureWithinPercent\ of $\hZ$, with a median
 \sumMixtureMedianPercentBelow\ below it.
 In radial ranges 2 to 4\kpc\ wide it lies within 10 percent in \sumRingsWithinTen\ cases, so the
-sum follows the rise of the heights with radius as well. Ignoring the ages, with one tracer per
-ring of the dispersion of all its stars near the plane, overpredicts the height in
-\sumSingleAboveOne\ disks, presumably because the cold young populations give the sum a sharper
+sum follows the rise of the heights with radius as well. If we ignore the ages and give each ring a single tracer with the dispersion of all its stars
+near the plane, the sum overpredicts the height in \sumSingleAboveOne\ disks, presumably because the cold young populations give the sum a sharper
 core than a single tracer of the mean dispersion has.
 
 \begin{figure}
@@ -694,11 +693,12 @@ core than a single tracer of the mean dispersion has.
 \label{sec:counts}
 
 We measure the heights of Milky Way populations from star counts of Gaia DR3
-\citep{Gaia2016,Gaia2023} giants within 1.5\kpc\ of the Sun and $|z| < 1.2\kpc$. A spectroscopic
-survey cannot give the density of a population against $|z|$ without its selection function,
-whereas a complete photometric sample can, as we take these giants to be. We split the counts of
-each slice of $|z|$ into populations of 2\,Gyr of ages of the low-$[\alpha/\mathrm{Fe}]$ disk by
-the fraction of the spectroscopic stars of the slice that belong to each. The red-clump stars of
+\citep{Gaia2016,Gaia2023} giants within 1.5\kpc\ of the Sun and $|z| < 1.2\kpc$. We take these
+giants to be a complete sample, which gives the density of a population as a function of $|z|$
+directly, whereas a spectroscopic survey gives it only through its selection function. The ages
+come from spectroscopy: in each slice of $|z|$, a population of the low-$[\alpha/\mathrm{Fe}]$
+disk, 2\,Gyr wide in age, receives the fraction of the Gaia counts that equals its fraction of the
+spectroscopic stars of that slice. The red-clump stars of
 LAMOST \citep{Huang2020} split the Gaia giants near the red-clump peak through \lamostMatched\
 matches, whereas APOGEE DR17 \citep{Majewski2017,Abdurrouf2022} splits the Gaia giants with the
 ages of astroNN \citep{Mackereth2019} (\apogeeMatched\ matches) and of DistMass
@@ -706,9 +706,9 @@ ages of astroNN \citep{Mackereth2019} (\apogeeMatched\ matches) and of DistMass
 fractions are unbiased as long as the targeting of a survey does not depend on age at a fixed
 position, even though its completeness changes with $|z|$.
 
-We fit $\hZ$ to the counts as in Section~\ref{sec:estimator}, and put the tracer, the sheet and
-the Jeans equation through the same counts, slice by slice, so that a predicted and a measured
-height are fitted the same way. The dispersion $\sigz$ of a population comes from its giants
+We fit $\hZ$ to the counts as in Section~\ref{sec:estimator}. The density profiles of the
+tracer, the sheet and the Jeans equation are binned in the same slices of $|z|$ and fitted in the
+same way, so that a predicted and a measured height can be compared. The dispersion $\sigz$ of a population comes from its giants
 within 0.3\kpc\ of the plane in the solar annulus $7.5 < R < 9\kpc$, with the Sun at
 $R_0 = {}$\rZero\kpc. Errors come from \nBootstrap\ bootstrap draws of the Gaia stars, their matches
 and the kinematic stars. Appendix~\ref{app:sample} gives the selection of the sample and two
@@ -721,17 +721,17 @@ splitting the matches at their median magnitude, which tests for a targeting by 
 
 In the Milky Way, as in Auriga, the tracer follows how the heights of the populations change with
 age (Figure~\ref{fig:milkyway}), whereas the sheet does not (Table~\ref{tab:milkyway}). In the
-potential of \citet{McMillan2017}, the ratio of the tracer to the counts shows no trend with age
-over 0-10\,Gyr on any of the three age scales, and the counted heights grow with the dispersion
-with the same $\eta$ as the heights of the tracer. The sheet, with the surface density of that
+potential of \citet{McMillan2017}, the ratio $h_\mathrm{tracer}/\hZ$ of the tracer height to the
+counted height shows no trend with age over 0-10\,Gyr on any of the three age scales. The
+counted heights also grow with the dispersion as the tracer heights do, with the same $\eta$. The sheet, with the surface density of that
 potential within 1.1\kpc, predicts the youngest bins too thin and the oldest too thick, so its
-ratios rise with age with every survey. Over 2-10\,Gyr, the range in which the tracers of Auriga
-decline, the trends of the tracer have larger errors and depart from 0 by more than two standard
+ratios rise with age in every survey. Over 2-10\,Gyr, the range in which the tracers of Auriga
+decline, the trends of $h_\mathrm{tracer}/\hZ$ have larger errors and depart from 0 by more than two standard
 errors only on the DistMass scale, with \distmassTracerTrendValueTwo.
 
-The tracer does fall short of the counts in that potential, by an amount that shows no trend
-with age, with medians up to \mwTracerMediansPercentBelow\ below the counts, against
-\tracerMedianPercentAbove\ above the measured heights in Auriga. The shortfall
+The tracer heights do fall short of the counted heights in that potential, by an amount that
+shows no trend with age: their medians are up to \mwTracerMediansPercentBelow\ below the counted
+heights, whereas in Auriga the median is \tracerMedianPercentAbove\ above the measured heights. The shortfall
 comes from the potential of \citet{McMillan2017}, which at the Sun has a midplane density of \mcmillanRhoZero\,$\Msun\,\mathrm{pc}^{-3}$, 20 percent above the
 $\rho_0 = 0.097 \pm 0.013\,\Msun\,\mathrm{pc}^{-3}$ of the census of \citet{McKee2015}, and a
 surface density within 1.1\kpc\ above the one that \citet{BovyRix2013} measure
@@ -740,7 +740,7 @@ harmonic the height of a tracer scales as $\rho_0^{-1/2}$, so a midplane density
 high thins a cold population by about 9 percent, which is the shortfall. We therefore vary the
 thin disk and the dark halo of that potential (Appendix~\ref{app:sample}). In the
 \familyAdmissible\ variants that match both measured densities within their errors, the tracer
-matches the counts, with medians within \familyTracerMediansWithinPercent\ of them (dark gray band in
+heights match the counted ones, with medians within \familyTracerMediansWithinPercent\ of them (dark gray band in
 Figure~\ref{fig:milkyway}). The shortfall thus comes from the density of the potential near the
 Sun rather than from the populations, although populations with the $b = 1/2$ shape of
 \citet{TingRix2026} would also match the counts in the denser potential
@@ -756,9 +756,9 @@ dispersion that rises with height lowers the density above the plane.
 \tablecaption{In the potential of \citet{McMillan2017}, the tracer follows the star counts of
 every survey with no trend with age over 0-10\,Gyr, and the counted heights grow with $\sigz$ as
 its heights do, whereas the ratios of the sheet rise with age. Columns are the ages of LAMOST and
-of APOGEE on the astroNN and DistMass scales. Rows give the range over the bins of a survey of the difference of the tracer from the counts, $100\ln(h_\mathrm{tracer}/\hZ)$, the trends $\gamma$ of the ratio $h_\mathrm{tracer}/\hZ$ with age, the trend of
-the ratios of the sheet, and the $\eta$ of the counted heights (Eq.~\ref{eq:eta}), against
-\mwTracerEta\ for the tracer over the same bins.
+of APOGEE on the astroNN and DistMass scales. Rows give the range over the bins of a survey of the difference of the tracer height from the counted height, $100\ln(h_\mathrm{tracer}/\hZ)$, the trends $\gamma$ of the ratio $h_\mathrm{tracer}/\hZ$ with age, the trend of
+the ratios of the sheet, and the $\eta$ of the counted heights (Eq.~\ref{eq:eta}), to be compared
+with \mwTracerEta\ for the tracer heights over the same bins.
 \label{tab:milkyway}}
 \tablehead{\colhead{} & \colhead{LAMOST} & \colhead{astroNN} & \colhead{DistMass}}
 \startdata
@@ -773,7 +773,7 @@ $\eta$ & \lamostEta & \apogeeEta & \distmassEta \\
 \begin{figure}
 \centering
 \includegraphics[width=0.96\columnwidth]{paper-milky-way.pdf}
-\caption{In the solar neighborhood the tracer follows the star counts of populations of every age with no trend with age, and matches them in the potentials with the measured local density, so the counts test the tracer in the Milky Way as the star particles do in Auriga (Figure~\ref{fig:trends}). Each panel shows, against median age, the logarithm of the predicted over the measured scale height of Gaia DR3 giants within 1.5\kpc\ of the Sun, split into populations of 2\,Gyr by the ages of LAMOST red-clump stars (top) and of APOGEE on the astroNN (middle) and DistMass (bottom) scales. Hollow circles show the tracer in the potential of \citet{McMillan2017}, whose midplane density is about 20 percent above the measured one, so that the tracer falls short. The dark gray band spans the tracer in the variants of that potential that match the measured local densities (Section~\ref{sec:mwtracer}). Filled squares show the Jeans equation with the measured $\sigz(z)$, which deepens the shortfall. The light gray band marks agreement within 10 percent.}
+\caption{In the solar neighborhood the tracer follows the star counts of populations of every age with no trend with age, and matches them in the potentials with the measured local density, so the counts test the tracer in the Milky Way as the star particles do in Auriga (Figure~\ref{fig:trends}). Each panel shows, against median age, the logarithm of the predicted over the measured scale height of Gaia DR3 giants within 1.5\kpc\ of the Sun, split into populations of 2\,Gyr by the ages of LAMOST red-clump stars (top) and of APOGEE on the astroNN (middle) and DistMass (bottom) scales. Hollow circles show the tracer in the potential of \citet{McMillan2017}, whose midplane density is about 20 percent above the measured one, so that the tracer falls short. The dark gray band spans the tracer heights in the variants of that potential that match the measured local densities (Section~\ref{sec:mwtracer}). Filled squares show the Jeans equation with the measured $\sigz(z)$, which deepens the shortfall. The light gray band marks agreement within 10 percent.}
 \label{fig:milkyway}
 \end{figure}
 
@@ -789,10 +789,11 @@ of stars, remnants and gas with a dynamical density of dark matter. This is the 
 the tracer that \citet{BovyRix2013} made with mono-abundance populations.
 
 The fit rests on a simple dependence: across the 36 variants of the potential, the logarithm of
-the ratio of the tracer to the counts of a bin is a linear function of $\ln\rho_0$ and
-$\ln\Sigma_{1.1}$, to within \inversionModelRms. If the populations are isothermal tracers, one
-potential makes every ratio 1, and a weighted least-squares fit of the ratios of the bins of a
-survey finds its $\rho_0$ and $\Sigma_{1.1}$ (Appendix~\ref{app:sample}). The counts constrain
+the ratio $h_\mathrm{tracer}/\hZ$ of a bin is a linear function of $\ln\rho_0$ and
+$\ln\Sigma_{1.1}$, to within \inversionModelRms. If the populations are isothermal tracers, the
+true potential makes every ratio 1, so a weighted least-squares fit over the bins of a survey
+finds the $\rho_0$ and $\Sigma_{1.1}$ that bring its ratios closest to 1
+(Appendix~\ref{app:sample}). The counts constrain
 $\rho_0$ but not $\Sigma_{1.1}$, because below about 1\kpc, where the populations stay, a denser
 midplane with less mass above it gives nearly the same potential as a lighter midplane with more;
 the quoted errors of $\rho_0$ include this freedom. The bins of a survey do not all agree with one
@@ -825,15 +826,15 @@ Their model gives each population one exponential in $|z|$ at every radius, with
 that flares linearly, whereas our heights are windowed fits to counts below $|z| = 1.2\kpc$. An
 isothermal population is flat at the plane, where the potential is harmonic, and falls more
 steeply above, like the $\mathrm{sech}^2$ layer, so an exponential fitted to it is thinner than
-our windowed height. We therefore compare like with like: their model, put through our cylinder
-and counts, and our counts, both fitted with the same exponential below 1.2\kpc, cell by cell of
-age and metallicity, in the \cellsMeasured\ cells with enough matched stars.
+our windowed height. We therefore compare like with like. We evaluate their model in our
+cylinder and slices of $|z|$, and fit it and our counts with the same exponential below 1.2\kpc,
+in each of the \cellsMeasured\ cells of age and metallicity that have enough matched stars.
 
 Fitted this way, our heights are a median of \cellsExpMedianPercentAbove\ above those of their
 model, and the ratio of the two changes by \cellsExpTrend\ per dex of metallicity at fixed age, so the two agree in the median and in how the
 heights depend on metallicity. At fixed metallicity, however, the ratio grows with age, by
-\cellsExpTrendAge\ per $\ln$ age. Against the dispersion of the giants of each cell, our heights
-grow as \dispersionCounts, whereas theirs grow as \dispersionSun, consistent with
+\cellsExpTrendAge\ per $\ln$ age. As a function of the dispersion of the giants of each cell,
+our heights grow as \dispersionCounts, whereas theirs grow as \dispersionSun, consistent with
 $\hZ \propto \sigz$, the growth in a harmonic potential. The exponential fit to the tracer grows
 faster than either (dashed lines in Figure~\ref{fig:imig}), because the hotter populations reach
 heights where the potential is no longer harmonic, and the cut at 1.2\kpc\ steepens the growth
@@ -847,11 +848,12 @@ lighter near the plane within the measured errors moves the heights of all the p
 similar factors, so it changes their median rather than their growth. The targeting of APOGEE does
 not account for the growth of our heights, because our counts split by LAMOST, whose targeting and
 ages differ, grow with age in the same way, by \lamostExpTrendAge\ per $\ln$ age, although this
-tests our side of the comparison only. The range of the fits accounts for part of it: their fit
-takes the stars at every height that APOGEE reaches, and for the tracer the exponential fit to the
-whole profile is up to \estimatorWholeWithinPercent\ below the fit below 1.2\kpc, the most for
-the hottest population, which goes some way toward the old cells but not toward the young ones, where our fits
-are the thinner. A fit of their model to the stars near the Sun alone would show whether the rest
+tests our side of the comparison only. The range of the fits accounts for part of it, because their fit
+takes the stars at every height that APOGEE reaches, whereas ours stops at 1.2\kpc. For the
+tracer, an exponential fitted to the whole profile is up to \estimatorWholeWithinPercent\ thinner
+than one fitted below 1.2\kpc, with the largest difference for the hottest population. Fitting
+the whole profile would thus bring our heights closer to theirs in the old cells but not in the
+young ones, where our heights are already the smaller. A fit of their model to the stars near the Sun alone would show whether the rest
 comes from the rest of the footprint.
 
 \begin{figure}
@@ -904,7 +906,7 @@ find actions with a sharper cutoff, $b = 0.51$, which they attribute to heating 
 clouds. \citet{Sharma2021} find that the dispersions of stars of fixed age and metallicity rise
 with height, as those of our kinematic stars do, whereas \citet{Bovy2012} find mono-abundance
 populations nearly isothermal in $|z|$. For the heights, the shape is a correction of order 10
-percent at fixed $\sigz$, small against the factors of \sheetRange\ between the sheet and the
+percent at fixed $\sigz$, small compared with the factors of \sheetRange\ between the sheet and the
 measured heights, whereas for disk heating the shape is the record that \citet{TingRix2026} read.
 
 \subsection{The radial action and the scale height}
@@ -926,10 +928,10 @@ relation across galaxies.
 The Auriga snapshots are at the standard resolution of the public release, whose gravitational
 softening of star and dark matter particles, 369\,pc since $z = 1$ \citep{Grand2017}, is close to
 the heights of \youngHeights\kpc\ of the populations younger than 1\Gyr. The test needs the
-potential that the stars feel, softening included. The potential that the simulation stores for
-each star particle, which includes it, changes the tracer of the \nearSofteningCount\ populations
-thinner than twice the softening by at most \nearSofteningWithinPercent\ against the fit
-(Appendix~\ref{app:mock}). Whether the heights are those that the galaxies would have without
+potential that the stars feel, softening included, which is the potential that the simulation
+stores for each star particle. With it in place of the fitted potential, the tracer heights of
+the \nearSofteningCount\ populations thinner than twice the softening change by at most
+\nearSofteningWithinPercent\ (Appendix~\ref{app:mock}). Whether the heights are those that the galaxies would have without
 softening is a question of convergence, which \citet[Sect.~6]{Grand2017} address for three
 halos: the rms heights of Au6 change negligibly with a softening ten times smaller, whereas those
 of Au16, one of our halos, show tentative signs of thinning at higher resolution.
@@ -939,8 +941,9 @@ a population together, so it shifts both sides of the test, but it could change 
 shape of the actions, which the Level 3 runs of the release, at higher resolution, would test.
 
 Every Auriga population comes from one annulus per halo, so we do not know how $\eta$ depends on
-radius. The fitted potential is axisymmetric, which the potential of the snapshot averaged over
-azimuth checks but cannot make exact for the bar of Au23. In the Milky Way, the variants of the
+radius. The fitted potential is axisymmetric, whereas Au23 has a bar. Averaged over azimuth, the
+potential of the snapshot agrees with the fit (Appendix~\ref{app:mock}), although this
+comparison does not test the non-axisymmetric part of the force. In the Milky Way, the variants of the
 potential of \citet{McMillan2017} change its thin disk and its halo but neither its thick disk nor
 its gas, and are not refitted to the rotation curve. The surface density of \citet{BovyRix2013}
 comes from stars modeled in equilibrium, so the agreement of the tracer with the counts remains
@@ -1058,13 +1061,13 @@ the ratio of the two heights against the thickness of the profile relative to th
 (top), and the height in the scaled window against that of the exact, noise-free profile
 (bottom). The fixed window recovers exponentials within \exponentialFixedBias\ of their scale, as
 the maximum-likelihood estimate of an exponential should, whereas it returns \sechTwoThin\ times
-the scaled height of a $\mathrm{sech}^2$ layer that is thin against the window and
+the scaled height of a $\mathrm{sech}^2$ layer that is much thinner than the window and
 \sechTwoWindow\ times that of one as thick as the window. For profiles thicker than the window, the
 fixed window finds no height in up to \fixedFailedMax\ of the draws, which the medians of
 Figure~\ref{fig:window} leave out. The scaled window recovers every injected profile within
 \selfConsistentBias. The Auriga populations (dots in the top panel), each fitted in the fixed
 window of its halo, follow the $\mathrm{sech}^2$ curve: below $\hZ = 0.5\,Z_\mathrm{lim}$ the fixed height differs from the scaled one by a median of \windowLowHalosMedianPercent,
-against \windowLowSechTwoMedianPercent\ for $\mathrm{sech}^2$ and
+compared with \windowLowSechTwoMedianPercent\ for $\mathrm{sech}^2$ and
 \windowLowExponentialMedianPercent\ for an exponential, as expected of tracers in a
 potential that is harmonic near the plane. The windows of \citet[Table~1]{Palicio2025}, with
 $Z_\mathrm{lim}$ of \zLimRange\kpc\ chosen for each galaxy, are fixed in this sense.
@@ -1072,7 +1075,7 @@ $Z_\mathrm{lim}$ of \zLimRange\kpc\ chosen for each galaxy, are fixed in this se
 \begin{figure}[ht!]
 \centering
 \includegraphics[width=0.5\textwidth]{paper-window.pdf}
-\caption{A window of fixed size biases the scale height of any profile that is not exponential, by an amount that depends on how thick the profile is against the window, whereas the scaled window $L = 2\hZ$ recovers every injected profile within \selfConsistentBias. Top: the logarithm of the height fitted in a fixed window $Z_\mathrm{lim} = 1\kpc$ over the height in the scaled window, against $\hZ/Z_\mathrm{lim}$, for exponentials (solid), $\mathrm{sech}^2$ layers (dashed) and mixtures of two exponentials (dotted), each the median of \injectionDraws\ draws of \injectionStars\ heights with a dark gray band between the 16th and 84th percentiles, and for the Auriga populations (dots), each fitted in the fixed window of its halo, with $Z_\mathrm{lim}$ of \zLimRange\kpc, which follow the $\mathrm{sech}^2$ curve where they are thin against the window. Bottom: the logarithm of the height of the injected draws in the scaled window over that of the exact, noise-free profile. The light gray bands mark agreement within 10 percent.}
+\caption{A window of fixed size biases the scale height of any profile that is not exponential, by an amount that depends on how thick the profile is relative to the window, whereas the scaled window $L = 2\hZ$ recovers every injected profile within \selfConsistentBias. Top: the logarithm of the height fitted in a fixed window $Z_\mathrm{lim} = 1\kpc$ over the height in the scaled window, against $\hZ/Z_\mathrm{lim}$, for exponentials (solid), $\mathrm{sech}^2$ layers (dashed) and mixtures of two exponentials (dotted), each the median of \injectionDraws\ draws of \injectionStars\ heights with a dark gray band between the 16th and 84th percentiles, and for the Auriga populations (dots), each fitted in the fixed window of its halo, with $Z_\mathrm{lim}$ of \zLimRange\kpc, which follow the $\mathrm{sech}^2$ curve where they are much thinner than the window. Bottom: the logarithm of the height of the injected draws in the scaled window over that of the exact, noise-free profile. The light gray bands mark agreement within 10 percent.}
 \label{fig:window}
 \end{figure}
 
@@ -1098,7 +1101,7 @@ plane removes the additive constant of the snapshot potential. Averaged over azi
 the potential of the snapshot differs from the axisymmetric fit by
 \residualRange\,$(\mathrm{km\,s^{-1}})^2$ between the plane and $z = 1\kpc$, and by at most
 \residualMax\,$(\mathrm{km\,s^{-1}})^2$ up to \residualTop\kpc, the last slice we measure, above
-which we hold the difference fixed. The tracer in the potential of the snapshot is therefore within \snapshotWithinPercent\ of the tracer in the fit, even with the bar of Au23, and differs from it by at most \nearSofteningWithinPercent\ for the \nearSofteningCount\ populations thinner than twice the softening.
+which we hold the difference fixed. The tracer heights in the potential of the snapshot are therefore within \snapshotWithinPercent\ of those in the fit, even with the bar of Au23, and differ from them by at most \nearSofteningWithinPercent\ for the \nearSofteningCount\ populations thinner than twice the softening.
 
 \section{Measurements and checks of the Auriga populations}
 \label{app:checks}
@@ -1147,14 +1150,14 @@ of $\hZ$ it is \etaHalfMassRange. The local slope of the tracer in Figure~\ref{f
 tracers at 41 dispersions from 5 to 150\kms\ in the fitted potential of each halo, each measured
 in the window: it is \curveEtaAtTen\ at 10\kms\ and \curveEtaAtForty\ at 40\kms. Over the
 dispersions of the populations of a halo, the fitted $\eta$ exceeds the mean slope of this curve
-by \etaChordDiff; in Au19 the fitted $\eta$ is \auNineteenEta\ against a mean slope of
+by \etaChordDiff; in Au19 the fitted $\eta$ is \auNineteenEta\ compared with a mean slope of
 \auNineteenChord. In \curveNoScaleCount\ halos the curve ends at \curveNoScale\kms, where $2\hZ$
 of the tracer exceeds the 12\kpc\ of our grid of heights, a factor of at least \noScaleMargin\
 above the dispersion of the hottest population of the halo.
 
 \subsection{The trend with age and its checks}
 
-Over 0-10\,Gyr the trend $\gamma$ of the tracer lies within \trendMaxZero\ standard errors of 0 in
+Over 0-10\,Gyr the trend $\gamma$ of the ratio $h_\mathrm{tracer}/\hZ$ lies within \trendMaxZero\ standard errors of 0 in
 every halo, with values of \trendRangeZero. Over 2-10\,Gyr it is negative in \trendNegativeTwo\
 halos, a split of signs with a probability of \trendSignTestTwo\ under a scatter symmetric about
 0, with a mean of \tracerTrendMeanTwo. Three checks ask whether this decline comes from how the
@@ -1165,8 +1168,8 @@ stars alone the tracer predicts $\hZ$ within 10 percent in \diskWithinTen\ bins,
 over 2-10\,Gyr is negative in \diskTrendNegativeTwo\ halos. In bins of 0.25\,Gyr,
 \fineTrendNegativeTwo\ of the trends over 2-10\,Gyr are negative, up to \fineTrendMaxTwo\ standard
 errors from 0. Without clipping, $\sigz$ keeps the tails of $v_z$, which raise the tracer heights
-by up to \unclippedWithinPercent, so some populations of 1\,Gyr have heavy tails in $v_z$; the tracer of the
-unclipped dispersion comes within 10 percent in \unclippedWithinTen\ bins, with trends over
+by up to \unclippedWithinPercent, so some populations of 1\,Gyr have heavy tails in $v_z$; the tracer height with the
+unclipped dispersion comes within 10 percent of $\hZ$ in \unclippedWithinTen\ bins, with trends over
 2-10\,Gyr that are negative in \unclippedTrendNegativeTwo\ halos. The decline is therefore a
 property of the disk stars, persists in populations of 0.25\,Gyr, and does not come from the
 clipping.
@@ -1180,8 +1183,10 @@ median of \sigmaRiseTwiceHeight. With the measured $\sigz(z)$ alone, the Jeans h
 10 percent in \jeansSigmaWithinTen\ populations and are smaller than those of the tracer in
 \jeansSigmaBelowTracer, by a median of \jeansSigmaOverTracerMidMedianPercentBelow\ at 2-6\,Gyr and
 \jeansSigmaOverTracerOldMedianPercentBelow\ at 8-10\,Gyr, whereas their trends over 2-10\,Gyr are negative in only
-\jeansSigmaNegativeTwo\ halos. We fit the tilt term with straight lines of $\ln\nu$ and
-$\sigma_{Rz}^2$ against $R$ over $6 < R < 10.5\kpc$. It matters most in Au3, Au19 and Au27, where
+\jeansSigmaNegativeTwo\ halos. Expanding its radial derivative, the tilt term is
+$t = \sigma_{Rz}^2/R + \partial\sigma_{Rz}^2/\partial R + \sigma_{Rz}^2\,\partial\ln\nu/\partial R$.
+In each slice of $|z|$ we take the two derivatives from straight lines fitted to $\sigma_{Rz}^2$
+and to $\ln\nu$ as functions of $R$ over $6 < R < 10.5\kpc$. It matters most in Au3, Au19 and Au27, where
 fitting it over $7 < R < 9.5\kpc$ or $5 < R < 11.5\kpc$, with parabolas instead of straight lines,
 or setting it to 0 above the last slice moves their trends by at most 0.02. With the tilt term,
 the Jeans heights are within \jeansWithinPercent\ of the measured ones, and their trends over 2-10\,Gyr are
@@ -1195,8 +1200,8 @@ state in Au19, although its errors allow the mean height to change by tens of pe
 
 \subsection{Half-mass heights}
 
-The half-mass height needs no window, and weighs the heights above $2\hZ$ that the window leaves
-out. The half-mass heights of the tracer lie within 10 percent of the measured ones in
+The half-mass height needs no window, so it includes the stars above $2\hZ$, which the window
+leaves out. The half-mass heights of the tracer lie within 10 percent of the measured ones in
 \halfMassTracerWithinTen\ populations, with a median \halfMassTracerMedianPercentBelow\ below them and a scatter
 of \halfMassTracerRms, and exceed them in only \halfMassTracerAboveOne. The trends of their ratio
 over 0-10\,Gyr lie within two standard errors of 0 in \halfMassTrendWithinTwo\ halos, and
@@ -1211,8 +1216,8 @@ The sheet comes within 10 percent in \halfMassSheetWithinTen\ populations, with 
 
 We fit $b$ and $J_0$ by maximum likelihood to the vertical actions of the stars of each bin,
 weighted by initial mass, with the actions from the St\"ackel fudge of AGAMA in the fitted
-potential \citep{Binney2012}, and $b_\mathrm{iso}$ to the actions of the tracer of the bin's
-$\sigz$ in the same way. In a potential $\dPhi \propto |z|^n$ the vertical energy of an isothermal
+potential \citep{Binney2012}, and $b_\mathrm{iso}$ to the actions of the tracer with the $\sigz$
+of the bin in the same way. In a potential $\dPhi \propto |z|^n$ the vertical energy of an isothermal
 population grows as $J_z^{2n/(n+2)}$, so its distribution $\exp(-E_z/\sigz^2)$ has
 $2 - b = 2n/(n+2)$, or $b = 4/(n+2)$: 1 in a harmonic potential ($n = 2$) and $4/3$ in a linear
 one ($n = 1$), which is why $b_\mathrm{iso}$ exceeds 1 as a population reaches beyond the harmonic
@@ -1220,10 +1225,10 @@ core. Computing $b_\mathrm{iso}$, and the heights of the population with
 $b = 1/2$, needs the orbits of the population to stay inside the 12\kpc\ of the grid of heights,
 which those of \coevalCount\ populations do. In them the fitted $b$ is \bFitWithIsoRange\ and
 exceeds $b_\mathrm{iso}$ in \bAboveIso. The cold populations, with $\hZ < 1\kpc$, have $b$ of
-\bColdRange, against $b_\mathrm{iso}$ of \bIsoColdRange. The population with $b = 1/2$ takes the
-$J_0$ that gives its stars within 0.3\kpc\ of the plane the $\sigz$ of the bin. Its flat-topped
+\bColdRange, compared with $b_\mathrm{iso}$ of \bIsoColdRange. For the population with $b = 1/2$,
+we choose $J_0$ so that its stars within 0.3\kpc\ of the plane have the $\sigz$ of the bin. Its flat-topped
 distribution of velocities makes it thicker than the tracer near the plane, so it predicts $\hZ$
-within 10 percent in \coevalWithinTen\ populations, with a median \coevalMedianPercentAbove\ above it, against \coevalTracerWithinTen\ populations
+within 10 percent in \coevalWithinTen\ populations, with a median \coevalMedianPercentAbove\ above it, compared with \coevalTracerWithinTen\ populations
 and a median \coevalTracerMedianPercentAbove\ above it for the tracer.
 
 \section{The Milky Way sample and potentials}
@@ -1241,10 +1246,10 @@ spectroscopic stars that belong to each, interpolated between the centers of the
 primary red-clump stars of LAMOST, with ages better than 50 percent, split the \lamostGaia\ Gaia
 stars within 0.3\,mag of the red-clump peak of $M_W$, which we fit in each slice of $|z|$, through
 matches by position and $G$. APOGEE splits the \apogeeGaia\ giants of the box $-2.6 < M_W < -0.9$
-through matches by Gaia source identifier. A population lies below
+through matches by Gaia source identifier. The populations hold the stars below
 $[\mathrm{Mg/Fe}] = 0.15 - 0.10\,[\mathrm{Fe/H}]$ with APOGEE and
 $[\alpha/\mathrm{Fe}] = 0.12 - 0.05\,[\mathrm{Fe/H}]$ with LAMOST, with $[\mathrm{Fe/H}] > -0.6$.
-Its fraction varies across the cylinder as $e^{gx}$, with $x$ the distance toward the Galactic
+The fraction of a population varies across the cylinder as $e^{gx}$, with $x$ the distance toward the Galactic
 center and one gradient $g$ per population fitted to its matches. APOGEE selects its targets by
 magnitude and color rather than by age \citep{Zasowski2013,Zasowski2017}.
 
@@ -1252,13 +1257,13 @@ The kinematics come from the giants of each population in the solar annulus with
 than 10 percent and, with APOGEE, ages better than 40 percent, with the distances and velocities of
 astroNN for APOGEE and of \citet{Huang2020}, from LAMOST radial velocities and Gaia proper motions,
 for LAMOST. The dispersion $\sigz$ comes from those with $|z| < 0.3\kpc$, clipped and with their
-median velocity error removed in quadrature, with every star in the Galactocentric frame of
-astroNN, the Sun 20.8\,pc above the plane \citep{BennettBovy2019}. In the oldest bin on the
-DistMass scale, \distmassFailedEightOneZero\ of the bootstrap draws give no height, because that bin
-lies close to the 0.6\kpc\ that the counts below 1.2\kpc\ can measure. The Jeans equation of
+median velocity error removed in quadrature. Every star is placed in the Galactocentric frame of
+astroNN, with the Sun 20.8\,pc above the plane \citep{BennettBovy2019}. In the oldest bin on the
+DistMass scale, \distmassFailedEightOneZero\ of the bootstrap draws give no height, because the height
+of that bin is close to 0.6\kpc, the largest that counts below 1.2\kpc\ can measure. The Jeans equation of
 Section~\ref{sec:mwtracer} takes $\sigz^2$ in the slices 0-0.3, 0.3-0.6, 0.6-1.0 and 1.0-1.5\kpc,
 without the tilt term, which this sample cannot measure. The dispersions rise from 10-25\kms\ in
-the slice nearest the plane to 19-28\kms\ in the farthest, and the Jeans heights are within \mwJeansWithinPercent\ of the counts, with medians up to \mwJeansMediansPercentBelow\ below them, and lie below the tracer in \jeansBelowTracer\ bins.
+the slice nearest the plane to 19-28\kms\ in the farthest, and the Jeans heights are within \mwJeansWithinPercent\ of the counts, with medians up to \mwJeansMediansPercentBelow\ below them, and lie below the tracer heights in \jeansBelowTracer\ bins.
 
 \subsection{The variants of the potential}
 
@@ -1296,7 +1301,7 @@ dispersions of our bins, the isothermal tracer in the potential of \citet{McMill
 $b_\mathrm{iso}$ of \bIsoMw, about 0.6 above the $b = 0.51$ of \citet{TingRix2026}. The population
 with $b = 1/2$ has medians up to \coevalMediansPercentAbove\ above the counts in the potential of
 \citet{McMillan2017} and up to \familyCoevalMediansPercentAbove\ above them in the potentials that
-match the measured densities, whereas the tracer has medians up to \mwTracerMediansPercentBelow\ below
+match the measured densities, whereas the tracer heights have medians up to \mwTracerMediansPercentBelow\ below
 the counts in the first and within \familyTracerMediansWithinPercent\ of them in the second. Being thicker, it
 exceeds the 0.6\kpc\ that the counts can measure in more bins: in the oldest bin of each survey it
 does so in \coevalOldestMissing\ of the potentials that match the measured densities with LAMOST
@@ -1311,7 +1316,7 @@ therefore mix their neighbors. The targeting of either survey could also depend 
 position. Two checks remeasure every survey, with \checkBootstrap\ bootstrap draws per bin. The
 first draws every age again from its error, lognormal with the relative error as the dispersion of
 $\ln$ age, which doubles the variance of the errors, in \ageRealizations\ realizations. The medians
-of the tracer become up to \ageTracerMediansPercentBelow\ below the counts, against up to \mwTracerMediansPercentBelow\ below them with the ages as given, and its trends over 0-10\,Gyr become \ageTracerTrendsZero, within \ageTracerTrendMaxZero\
+of the tracer heights become up to \ageTracerMediansPercentBelow\ below the counts, compared with up to \mwTracerMediansPercentBelow\ below them with the ages as given, and their trends over 0-10\,Gyr become \ageTracerTrendsZero, within \ageTracerTrendMaxZero\
 standard errors of 0. Doubling the variance of the age errors thus leaves the test where it was,
 presumably because the mixing of ages enters the counts and the kinematics of a bin alike.
 
