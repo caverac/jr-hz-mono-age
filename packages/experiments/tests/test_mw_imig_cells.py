@@ -35,6 +35,7 @@ from experiments.mw_imig_cells import (
     lamost_metallicity_counts,
     measure_cells,
     metallicity_counts,
+    summary_cells,
     tracer_estimators,
 )
 from experiments.mw_pipeline import source_path
@@ -172,6 +173,28 @@ def test_the_report_summarizes_each_metallicity_bin() -> None:
     assert "2 cells: median 1.30" in lines[-3] and "counted +0.20+/-0.05 (+0.50+/-0.20)" in lines[-3]
     assert "imig -1.00+/-0.10" in lines[-2]
     assert lines[-1].endswith("counts_exponential +1.30+/-0.10, imig_exponential -1.00+/-0.10, imig_sun +0.90+/-0.10")
+
+
+def test_the_summary_keeps_the_cells_with_enough_matches_and_a_windowed_ratio() -> None:
+    """A cell enters the summary, and its figure, only with the minimum of matches and a finite windowed ratio."""
+
+    def cell(n_matched: int, counted: Estimate) -> ImigCell:
+        h = Estimate(0.3, 0.01)
+        ratios = CellRatios(counted, Estimate(1.0, 0.1), Estimate(1.0, 0.1))
+        return ImigCell(
+            1.0, 1.26, 0.0, 0.1, 500, n_matched,
+            CellTheirs(h, 0.3, h, h), CellOurs(h, h, 0.0, []), CellKinematics(0, h, h), ratios,
+        )  # fmt: skip
+
+    kept = cell(150, Estimate(1.2, 0.1))
+    cells = [
+        kept,
+        cell(50, Estimate(1.2, 0.1)),
+        cell(150, Estimate(float("nan"), 0.1)),
+        cell(150, Estimate(1.2, float("nan"))),
+        cell(150, Estimate(1.2, 0.0)),
+    ]
+    assert summary_cells(cells, 100) == [kept]
 
 
 def test_a_targeting_box_keeps_the_stars_selected_alike_everywhere() -> None:

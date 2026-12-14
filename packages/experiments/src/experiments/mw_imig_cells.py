@@ -518,7 +518,7 @@ def measure_cells(
     """
     min_matches = settings.min_matches
     cells = [cell for metal in metallicities for cell in _metallicity_cells(populations, metal, model, rng, settings)]
-    ok = [c for c in _finite(cells, lambda c: c.ratios.counted) if c.n_matched >= min_matches]
+    ok = summary_cells(cells, min_matches)
     n_matches = int(metallicities[0].counts.tracer_age.size) if metallicities else 0
     median = float(np.median([c.ratios.counted.value for c in ok])) if len(ok) >= 3 else float("nan")
     trends = CellTrends(
@@ -530,6 +530,15 @@ def measure_cells(
     return ImigCells(
         n_matches, min_matches, cells, len(ok), median, trends, _metallicity_slopes(ok), _dispersion_slopes(ok)
     )
+
+
+def summary_cells(cells: list[ImigCell], min_matches: int) -> list[ImigCell]:
+    """Return the cells of *cells* that the summary uses, its median, trends and slopes alike.
+
+    A cell enters with at least *min_matches* matched stars and a ratio of our windowed h_Z
+    over their model through our counts whose value and error are finite, with a positive error.
+    """
+    return [c for c in _finite(cells, lambda c: c.ratios.counted) if c.n_matched >= min_matches]
 
 
 def _finite(cells: list[ImigCell], get: Getter) -> list[ImigCell]:

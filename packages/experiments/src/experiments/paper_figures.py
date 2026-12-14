@@ -41,7 +41,7 @@ from experiments._plotting import apply_house_style
 from experiments.analysis import HaloAnalysis
 from experiments.figures import CAP_SIZE, ERROR_WIDTH, INK, LINE_WIDTH, MARKER_SIZE, log_ticks
 from experiments.injection import Injection
-from experiments.mw_imig_cells import ImigCell, ImigCells
+from experiments.mw_imig_cells import ImigCell, ImigCells, summary_cells
 from experiments.mw_pipeline import MilkyWay
 from experiments.mw_potentials import RHO0
 from experiments.populations import AgeBin, AgeRange, Trend
@@ -357,13 +357,14 @@ def inversion_figure(records: PaperRecords) -> Figure:
 
 
 def _measured(cells: ImigCells) -> list[ImigCell]:
-    """Return the cells with enough matches and a sigma_z."""
+    """Return the cells of the summary of *cells* that have a sigma_z and an exponential fit.
+
+    These are the cells of the slopes per ln sigma_z that the paper quotes with the figure.
+    """
     return [
         c
-        for c in cells.cells
-        if c.n_matched >= cells.min_matches
-        and np.isfinite(c.kinematics.sigma_z.value)
-        and np.isfinite(c.ours.exponential.value)
+        for c in summary_cells(cells.cells, cells.min_matches)
+        if np.isfinite(c.kinematics.sigma_z.value) and np.isfinite(c.ours.exponential.value)
     ]
 
 
