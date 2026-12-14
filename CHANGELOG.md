@@ -1,3 +1,14 @@
+## [1.7.1](https://github.com/caverac/jr-hz-mono-age/compare/v1.7.0...v1.7.1) (2026-12-14)
+
+### Bug Fixes
+
+- **pre-print:** cite the companion paper, fix the collaboration labels, units and a figure callout ([76bb628](https://github.com/caverac/jr-hz-mono-age/commit/76bb6281cf329b6faa14ce9d22476927bae10f43))
+- **pre-print:** completed review ([e6de954](https://github.com/caverac/jr-hz-mono-age/commit/e6de954a68ff639d233c0c6667fa6aacd18189de))
+- **pre-print:** cut the action-shape section, rewrite the conclusions as prose, explain Au19 ([acd7966](https://github.com/caverac/jr-hz-mono-age/commit/acd7966b1447f81efcd67d62007fed1b4085302a))
+- **pre-print:** huge modifications on document, moved a ton of text to the appendix ([32dab2e](https://github.com/caverac/jr-hz-mono-age/commit/32dab2e3a2ad04985904ca8026eb9eb8cde64f35))
+- **pre-print:** reconcile the claims with the records and figures ([ae0138d](https://github.com/caverac/jr-hz-mono-age/commit/ae0138d9fa6d3b5226bc2f6aea4cb0be634d86f3))
+- **pre-print:** reword dense sentences and define the predicted heights ([4693a45](https://github.com/caverac/jr-hz-mono-age/commit/4693a45bc3ab09503348596a48d1fb48fcffed79))
+
 # [1.7.0](https://github.com/caverac/jr-hz-mono-age/compare/v1.6.0...v1.7.0) (2026-10-31)
 
 ### Bug Fixes
