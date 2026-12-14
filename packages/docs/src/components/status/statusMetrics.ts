@@ -53,6 +53,7 @@ import {
   within,
   worstFailure
 } from '@site/src/components/status/metrics'
+import { logPercent, type RatioSet } from '@site/src/components/status/percentMetrics'
 import * as d3 from 'd3'
 
 /** The comparisons of the exponents over the range of ages that starts at `lo` Gyr. */
@@ -271,6 +272,59 @@ const isDisk = (bin: AgeBin) => bin.sigmaZ.value <= SPHEROID_SIGMA_Z
 const isNearSoftening = (bin: AgeBin) => bin.measured.value < 2 * AURIGA_SOFTENING_KPC
 
 /** The numbers that the prose of the status pages and the paper quote, by name. */
+/** The Jeans height with the measured sigma_z(z) over the tracer, for the populations with ages in [lo, hi] Gyr. */
+function jeansSigmaOverTracer(d: StatusData, lo: number, hi: number): readonly number[] {
+  return populations(d)
+    .filter((b) => b.ageLo >= lo && b.ageHi <= hi)
+    .map((b) => ratio(b, 'jeansSigma') / ratio(b, 'tracer'))
+}
+
+/** The ratios of `predictor` to the measured h_Z of the populations of Au19 older than 5 Gyr. */
+function au19Old(d: StatusData, predictor: Predictor): readonly number[] {
+  return haloRecord(d, 'Au19')
+    .bins.filter((bin) => bin.ageLo >= 5)
+    .map((bin) => ratio(bin, predictor))
+}
+
+/**
+ * The ratios of heights that the paper quotes as percentages (`percentMetrics.ts`): a predicted
+ * over a measured height, unless the name says otherwise.
+ */
+export const STATUS_RATIO_SETS = {
+  tracer: (d: StatusData) => ratios(d, 'tracer'),
+  jeansSigma: (d: StatusData) => ratios(d, 'jeansSigma'),
+  jeans: (d: StatusData) => ratios(d, 'jeans'),
+  sheet: (d: StatusData) => ratios(d, 'sheet'),
+  tracerMid: (d: StatusData) => agedRatios(d, 'tracer', 2, 6),
+  tracerOld: (d: StatusData) => agedRatios(d, 'tracer', 8, 10),
+  halfMassTracer: (d: StatusData) => populations(d).map((b) => b.halfMassRatios.tracer.value),
+  halfMassSheet: (d: StatusData) => populations(d).map((b) => b.halfMassRatios.sheet.value),
+  // The tracer in the potential of the snapshot over the tracer in the fit.
+  snapshot: (d: StatusData) => d.halos.flatMap((h) => snapshotRatios(h)),
+  // The sum of tracers over the measured h_Z of each whole disk.
+  sumMixture: (d: StatusData) => d.halos.map((h) => h.tracerSum.whole.ratioMixture.scaled.value),
+  // The same, for the populations thinner than twice the softening.
+  nearSoftening: (d: StatusData) =>
+    populations(d)
+      .filter(isNearSoftening)
+      .map((bin) => bin.tracerSnapshot / bin.tracer),
+  // The tracer of the unclipped sigma_z over the tracer of the clipped one.
+  unclipped: (d: StatusData) =>
+    d.halos.flatMap((h) =>
+      h.checks.allStars.bins.map((b) => b.tracerUnclipped.value / b.tracer.value)
+    ),
+  jeansSigmaOverTracerMid: (d: StatusData) => jeansSigmaOverTracer(d, 2, 6),
+  jeansSigmaOverTracerOld: (d: StatusData) => jeansSigmaOverTracer(d, 8, 10),
+  au19JeansOld: (d: StatusData) => au19Old(d, 'jeansSigma'),
+  au19JeansTiltOld: (d: StatusData) => au19Old(d, 'jeans'),
+  coeval: (d: StatusData) => populations(d).map((b) => b.coeval.ratio.value),
+  coevalTracer: (d: StatusData) => withCoeval(d).map((b) => b.ratios.tracer.value),
+  // The height in the fixed window over the height in the scaled window, for h_Z < 0.5 Z_lim.
+  windowLowHalos: (d: StatusData) => [windowRow(d, 0).halos],
+  windowLowSech2: (d: StatusData) => [windowRow(d, 0).curves.sech2],
+  windowLowExponential: (d: StatusData) => [windowRow(d, 0).curves.exponential]
+} satisfies Record<string, RatioSet<StatusData>>
+
 export const STATUS_METRICS = {
   populations: (d: StatusData) => String(populations(d).length),
   tracerWithin5: (d: StatusData) => String(within(d, 'tracer', 0.05)),
@@ -305,6 +359,7 @@ export const STATUS_METRICS = {
   jeansWithin10: (d: StatusData) => String(within(d, 'jeans', 0.1)),
   jeansSigmaMedian: (d: StatusData) => fixed(median(ratios(d, 'jeansSigma'))),
   jeansMedian: (d: StatusData) => fixed(median(ratios(d, 'jeans'))),
+  sheetMedian: (d: StatusData) => fixed(median(ratios(d, 'sheet'))),
   jeansSigmaNegative2: (d: StatusData) => {
     const values = trendsOf(d, 'jeansSigma', 2).map((t) => t.value)
     return `${values.filter((v) => v < 0).length} of the ${values.length}`
@@ -327,6 +382,7 @@ export const STATUS_METRICS = {
     const rises = populations(d).map(sigmaRiseAt2h)
     return `${fixed(median(rises))}, with a range of ${between(extent(rises))}`
   },
+  sigmaRiseMedian: (d: StatusData) => fixed(median(populations(d).map(sigmaRiseAt2h))),
   sigmaRisePopulations: (d: StatusData) => {
     const rises = populations(d).map(sigmaRiseAt2h)
     return `${rises.filter((r) => r > 1).length} of ${rises.length}`
@@ -338,26 +394,15 @@ export const STATUS_METRICS = {
     return `${all.filter((b) => ratio(b, 'jeansSigma') < ratio(b, 'tracer')).length} of ${all.length}`
   },
   jeansSigmaOverTracerMid: (d: StatusData) =>
-    fixed(
-      median(
-        populations(d)
-          .filter((b) => b.ageLo >= 2 && b.ageHi <= 6)
-          .map((b) => ratio(b, 'jeansSigma') / ratio(b, 'tracer'))
-      )
-    ),
+    fixed(median(STATUS_RATIO_SETS.jeansSigmaOverTracerMid(d))),
   jeansSigmaOverTracerOld: (d: StatusData) =>
-    fixed(
-      median(
-        populations(d)
-          .filter((b) => b.ageLo >= 8 && b.ageHi <= 10)
-          .map((b) => ratio(b, 'jeansSigma') / ratio(b, 'tracer'))
-      )
-    ),
+    fixed(median(STATUS_RATIO_SETS.jeansSigmaOverTracerOld(d))),
   jeansTrendMax2: (d: StatusData) =>
     upTo(Math.max(...trendsOf(d, 'jeans', 2).map((t) => Math.abs(significance(t)))), 1),
   tracerTrendMean2: (d: StatusData) => meanTrend(d, 'tracer', 2),
   jeansSigmaTrendMean2: (d: StatusData) => meanTrend(d, 'jeansSigma', 2),
   jeansTrendMean2: (d: StatusData) => meanTrend(d, 'jeans', 2),
+  sheetTrendMean2: (d: StatusData) => meanTrend(d, 'sheet', 2),
   residualRange: (d: StatusData) => between(extent(d.halos.map((h) => residualAt(h, 1))), 0),
   // A bound in (km/s)^2, rounded up to the next ten.
   residualMax: (d: StatusData) =>
@@ -374,17 +419,10 @@ export const STATUS_METRICS = {
     ),
   residualTop: (d: StatusData) =>
     fixed(Math.min(...d.halos.map((h) => h.residual.z[h.residual.z.length - 1])), 1),
-  snapshotRange: (d: StatusData) => between(extent(d.halos.flatMap((h) => snapshotRatios(h)))),
+  snapshotRange: (d: StatusData) => between(extent(STATUS_RATIO_SETS.snapshot(d))),
   nearSofteningCount: (d: StatusData) => String(populations(d).filter(isNearSoftening).length),
   nearSofteningSnapshot: (d: StatusData) =>
-    `${between(
-      extent(
-        populations(d)
-          .filter(isNearSoftening)
-          .map((bin) => 100 * Math.log(bin.tracerSnapshot / bin.tracer))
-      ),
-      1
-    )} percent`,
+    `${between(extent(STATUS_RATIO_SETS.nearSoftening(d).map(logPercent)), 1)} percent`,
   tracerChi2Range: (d: StatusData) =>
     between(extent(exponentComparisons(d).map((c) => c.tracerTrend.chi2Dof)), 1),
   sheetTrendRange: (d: StatusData) =>
@@ -456,16 +494,7 @@ export const STATUS_METRICS = {
       1
     ),
   unclippedShift: (d: StatusData) =>
-    `${between(
-      extent(
-        d.halos.flatMap((h) =>
-          h.checks.allStars.bins.map(
-            (b) => 100 * Math.log(b.tracerUnclipped.value / b.tracer.value)
-          )
-        )
-      ),
-      0
-    )} percent`,
+    `${between(extent(STATUS_RATIO_SETS.unclipped(d).map(logPercent)), 0)} percent`,
   unclippedTrendRange2: (d: StatusData) =>
     between(extent(d.halos.map((h) => checkRange(h.checks.allStars, 2).tracerUnclipped.value)), 3),
   unclippedTrendNegative2: (d: StatusData) =>
@@ -612,6 +641,11 @@ export const STATUS_METRICS = {
     between(extent(d.halos.flatMap((h) => h.ranges.map((r) => r.eta.value)))),
   tracerRms: (d: StatusData) => percent(rms(ratios(d, 'tracer'))),
   jeansRms: (d: StatusData) => percent(rms(ratios(d, 'jeans'))),
+  // The scatters as bare percentages, for the columns of a table.
+  tracerScatter: (d: StatusData) => fixed(100 * rms(ratios(d, 'tracer')), 1),
+  jeansSigmaScatter: (d: StatusData) => fixed(100 * rms(ratios(d, 'jeansSigma')), 1),
+  jeansScatter: (d: StatusData) => fixed(100 * rms(ratios(d, 'jeans')), 1),
+  sheetScatter: (d: StatusData) => fixed(100 * rms(ratios(d, 'sheet')), 1),
   jeansRange: (d: StatusData) => between(extent(ratios(d, 'jeans'))),
   coldTracer: (d: StatusData) => within10Of(ratiosWhere(d, 'tracer', isCold)),
   coldTracerRms: (d: StatusData) => percent(rms(ratiosWhere(d, 'tracer', isCold))),
@@ -652,22 +686,8 @@ export const STATUS_METRICS = {
   windowHighSech2: (d: StatusData) => fixed(windowRow(d, 1).curves.sech2),
   windowHighExponential: (d: StatusData) => fixed(windowRow(d, 1).curves.exponential),
   zLimRange: (d: StatusData) => between(extent(d.halos.map((h) => h.zLim)), 1),
-  au19JeansOld: (d: StatusData) =>
-    between(
-      extent(
-        haloRecord(d, 'Au19')
-          .bins.filter((bin) => bin.ageLo >= 5)
-          .map((bin) => ratio(bin, 'jeansSigma'))
-      )
-    ),
-  au19JeansTiltOld: (d: StatusData) =>
-    between(
-      extent(
-        haloRecord(d, 'Au19')
-          .bins.filter((bin) => bin.ageLo >= 5)
-          .map((bin) => ratio(bin, 'jeans'))
-      )
-    ),
+  au19JeansOld: (d: StatusData) => between(extent(STATUS_RATIO_SETS.au19JeansOld(d))),
+  au19JeansTiltOld: (d: StatusData) => between(extent(STATUS_RATIO_SETS.au19JeansTiltOld(d))),
   au19TiltNegative: (d: StatusData) => {
     const tilts = oldSlices(d, 1, 5).map((s) => s.tilt)
     return `${tilts.filter((t) => t < 0).length} of the ${tilts.filter((t) => !Number.isNaN(t)).length}`
@@ -694,8 +714,7 @@ export const STATUS_METRICS = {
     const values = d.halos.map((h) => h.tracerSum.whole.ratioSingle.scaled.value)
     return `${values.filter((v) => v > 1).length} of ${values.length}`
   },
-  sumMixtureScaled: (d: StatusData) =>
-    between(extent(d.halos.map((h) => h.tracerSum.whole.ratioMixture.scaled.value))),
+  sumMixtureScaled: (d: StatusData) => between(extent(STATUS_RATIO_SETS.sumMixture(d))),
   sumRingsScaled: (d: StatusData) => between(extent(ringMixtureRatios(d))),
   sumRingsWithin10: (d: StatusData) => {
     const values = ringMixtureRatios(d)

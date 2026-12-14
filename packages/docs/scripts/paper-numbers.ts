@@ -17,8 +17,15 @@ import { loadStatusData } from '@site/src/components/status/data'
 import { parseJrRelation } from '@site/src/components/status/jrRelation'
 import { parseMilkyWay } from '@site/src/components/status/milkyWay'
 import { parseMwChecks } from '@site/src/components/status/mwChecks'
-import { CHECK_METRICS, JR_METRICS, MW_METRICS } from '@site/src/components/status/recordMetrics'
-import { STATUS_METRICS } from '@site/src/components/status/statusMetrics'
+import { percentMetrics } from '@site/src/components/status/percentMetrics'
+import {
+  CHECK_METRICS,
+  CHECK_RATIO_SETS,
+  JR_METRICS,
+  MW_METRICS,
+  MW_RATIO_SETS
+} from '@site/src/components/status/recordMetrics'
+import { STATUS_METRICS, STATUS_RATIO_SETS } from '@site/src/components/status/statusMetrics'
 
 const REPO = path.resolve(__dirname, '..', '..', '..')
 const ASSETS = path.join(REPO, 'assets')
@@ -83,14 +90,18 @@ function latexValue(name: string, value: string): string {
   return value
 }
 
-/** Every metric of `metrics`, evaluated on `data`, by macro name. */
+/**
+ * Every metric of `metrics` by macro name, with its value on `data` left to compute. A metric is
+ * evaluated only when the text calls it, because some hold only for the statement they were
+ * written for: the distance of a set of ratios "below" 1 is an error for a set that straddles 1.
+ */
 function evaluate<T>(
   metrics: Readonly<Record<string, (data: T) => string>>,
   data: T
-): readonly (readonly [string, string])[] {
+): readonly (readonly [string, () => string])[] {
   return Object.entries(metrics).map(([name, metric]) => [
     macroName(name),
-    latexValue(name, metric(data))
+    () => latexValue(name, metric(data))
   ])
 }
 
@@ -119,11 +130,16 @@ async function main(): Promise<void> {
   globalThis.fetch = (async (input: RequestInfo | URL) =>
     new Response(readFileSync(String(input)))) as typeof fetch
   const status = await loadStatusData(`${ASSETS}/`, new AbortController().signal)
+  const milkyWay = parseMilkyWay(record('data/milky-way/milky-way.json'))
+  const checks = parseMwChecks(record('data/milky-way/checks.json'))
   const macros = [
     ...evaluate(STATUS_METRICS, status),
-    ...evaluate(MW_METRICS, parseMilkyWay(record('data/milky-way/milky-way.json'))),
+    ...evaluate(percentMetrics(STATUS_RATIO_SETS), status),
+    ...evaluate(MW_METRICS, milkyWay),
+    ...evaluate(percentMetrics(MW_RATIO_SETS), milkyWay),
     ...evaluate(JR_METRICS, parseJrRelation(record('data/auriga/jr-relation.json'))),
-    ...evaluate(CHECK_METRICS, parseMwChecks(record('data/milky-way/checks.json')))
+    ...evaluate(CHECK_METRICS, checks),
+    ...evaluate(percentMetrics(CHECK_RATIO_SETS), checks)
   ]
   const seen = new Set<string>()
   for (const [macro] of macros) {
@@ -137,7 +153,7 @@ async function main(): Promise<void> {
   const lines = macros
     .filter(([macro]) => called.has(macro))
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([macro, value]) => `\\newcommand{\\${macro}}{${value}}`)
+    .map(([macro, value]) => `\\newcommand{\\${macro}}{${value()}}`)
   writeFileSync(
     MANUSCRIPT,
     [

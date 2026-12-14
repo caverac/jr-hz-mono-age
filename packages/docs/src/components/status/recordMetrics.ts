@@ -19,7 +19,14 @@ import {
   type LeftOut,
   type Line
 } from '@site/src/components/status/jrRelation'
-import { agrees, andList, extent, median, trendText } from '@site/src/components/status/metrics'
+import {
+  agrees,
+  andList,
+  extent,
+  median,
+  trendText,
+  trendValueText
+} from '@site/src/components/status/metrics'
 import {
   boxText,
   type CellRatio,
@@ -41,6 +48,7 @@ import {
   tracerGrowth
 } from '@site/src/components/status/milkyWay'
 import type { MwChecks } from '@site/src/components/status/mwChecks'
+import type { RatioSet } from '@site/src/components/status/percentMetrics'
 import type { Estimate, Trend } from '@site/src/components/status/record'
 import * as d3 from 'd3'
 
@@ -50,8 +58,9 @@ function mostInfluential(d: JrRelationData): LeftOut {
   return d.leaveOneOut.reduce((best, left) => (shift(left) > shift(best) ? left : best))
 }
 
+/** The slope of a line with its error and its unit, km/s, inside the math so that the paper and the pages agree. */
 function lineText(line: Line): string {
-  return `${plusMinus(line.slope, line.slopeErr, 0, false)} km/s`
+  return `\${${line.slope.toFixed(0)} \\pm ${line.slopeErr.toFixed(0)}}\\,\\mathrm{km\\,s^{-1}}$`
 }
 
 /** The growth of a height with sigma_z, h_Z proportional to sigma_z^slope, with its error. */
@@ -243,6 +252,52 @@ function targeted(data: MilkyWayData, index: number): TargetedCells {
   return found
 }
 
+/** One number per survey and per potential that matches the measured densities: `of` the bins of the survey in it. */
+function admissibleMedians(
+  d: MilkyWayData,
+  of: (bin: MwBin, member: number) => number
+): readonly number[] {
+  return d.family.flatMap((m, i) =>
+    m.admissible ? MW_SURVEYS.map((name) => median(survey(d, name).bins.map((b) => of(b, i)))) : []
+  )
+}
+
+/** The ratios of the tracer to the counted h_Z of the bins of the survey `name`. */
+function tracerRatios(d: MilkyWayData, name: string): readonly number[] {
+  return survey(d, name).bins.map((b) => b.ratioTracer.value)
+}
+
+/**
+ * The ratios of heights of the Milky Way that the paper quotes as percentages
+ * (`percentMetrics.ts`): a predicted over a counted height, unless the name says otherwise.
+ */
+export const MW_RATIO_SETS = {
+  lamostTracer: (d: MilkyWayData) => tracerRatios(d, 'lamost'),
+  apogeeTracer: (d: MilkyWayData) => tracerRatios(d, 'apogee'),
+  distmassTracer: (d: MilkyWayData) => tracerRatios(d, 'apogee_distmass'),
+  // The median of each survey, in the potential of McMillan (2017).
+  mwTracerMedians: (d: MilkyWayData) => MW_SURVEYS.map((name) => median(tracerRatios(d, name))),
+  familyTracerMedians: (d: MilkyWayData) => admissibleMedians(d, (b, i) => b.ratioFamily[i]),
+  coevalMedians: (d: MilkyWayData) =>
+    MW_SURVEYS.map((name) => median(survey(d, name).bins.map((b) => b.ratioCoeval))),
+  familyCoevalMedians: (d: MilkyWayData) => admissibleMedians(d, (b, i) => b.ratioFamilyCoeval[i]),
+  familyOldestAstroNN: (d: MilkyWayData) => oldestFamilyRatios(d, 'apogee'),
+  mwJeans: (d: MilkyWayData) =>
+    MW_SURVEYS.flatMap((name) => survey(d, name).bins.map((b) => b.ratioJeans.value)),
+  mwJeansMedians: (d: MilkyWayData) =>
+    MW_SURVEYS.map((name) => median(survey(d, name).bins.map((b) => b.ratioJeans.value))),
+  // The Jeans height with the measured sigma_z(z) over the tracer.
+  jeansOverTracer: (d: MilkyWayData) =>
+    MW_SURVEYS.flatMap((name) => survey(d, name).bins.map((b) => b.jeans / b.tracer)),
+  // Our exponential fit to the counts over the model of Imig et al. (2025), cell by cell.
+  cellsExp: (d: MilkyWayData) => [
+    cellMedian(d.imigCells, Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY, 'exponential')
+      .median
+  ],
+  // The exponential fit to the whole profile of the tracer over the fit below 1.2 kpc.
+  estimatorWhole: (d: MilkyWayData) => d.estimators.map((e) => e.exponentialWhole / e.exponential)
+} satisfies Record<string, RatioSet<MilkyWayData>>
+
 export const MW_METRICS = {
   r0: (d: MilkyWayData) => fixed(d.r0, 3),
   sigmaSurf: (d: MilkyWayData) => fixed(d.sigmaSurf, 1),
@@ -259,14 +314,8 @@ export const MW_METRICS = {
     ),
   mwSheetTrends0: (d: MilkyWayData) =>
     andList(MW_SURVEYS.map((name) => trendText(range(d, name, 0).sheet))),
-  jeansRatios: (d: MilkyWayData) =>
-    between(
-      extent(MW_SURVEYS.flatMap((name) => survey(d, name).bins.map((b) => b.ratioJeans.value)))
-    ),
-  jeansMedians: (d: MilkyWayData) =>
-    between(
-      extent(MW_SURVEYS.map((name) => median(survey(d, name).bins.map((b) => b.ratioJeans.value))))
-    ),
+  jeansRatios: (d: MilkyWayData) => between(extent(MW_RATIO_SETS.mwJeans(d))),
+  jeansMedians: (d: MilkyWayData) => between(extent(MW_RATIO_SETS.mwJeansMedians(d))),
   jeansBelowOne: (d: MilkyWayData) => {
     const ratios = MW_SURVEYS.flatMap((name) => survey(d, name).bins.map((b) => b.ratioJeans.value))
     return `${ratios.filter((r) => r < 1).length} of ${ratios.length}`
@@ -281,16 +330,7 @@ export const MW_METRICS = {
   mcmillanRho0: (d: MilkyWayData) => fixed(mcmillan(d).rho0, 3),
   mcmillanSigma11: (d: MilkyWayData) => fixed(mcmillan(d).sigma11, 1),
   mcmillanVCirc: (d: MilkyWayData) => fixed(mcmillan(d).vCirc, 0),
-  familyTracerMedians: (d: MilkyWayData) =>
-    between(
-      extent(
-        d.family.flatMap((m, i) =>
-          m.admissible
-            ? MW_SURVEYS.map((name) => median(survey(d, name).bins.map((b) => b.ratioFamily[i])))
-            : []
-        )
-      )
-    ),
+  familyTracerMedians: (d: MilkyWayData) => between(extent(MW_RATIO_SETS.familyTracerMedians(d))),
   familyOldestMissing: (d: MilkyWayData) =>
     andList(
       ['apogee', 'apogee_distmass'].map((name) =>
@@ -316,22 +356,8 @@ export const MW_METRICS = {
   familyGrowthWindow: (d: MilkyWayData) =>
     between(extent(admissible(d).map((m) => m.growthWindow))),
   familyGrowthWhole: (d: MilkyWayData) => between(extent(admissible(d).map((m) => m.growthWhole))),
-  coevalMedians: (d: MilkyWayData) =>
-    between(
-      extent(MW_SURVEYS.map((name) => median(survey(d, name).bins.map((b) => b.ratioCoeval))))
-    ),
-  familyCoevalMedians: (d: MilkyWayData) =>
-    between(
-      extent(
-        d.family.flatMap((m, i) =>
-          m.admissible
-            ? MW_SURVEYS.map((name) =>
-                median(survey(d, name).bins.map((b) => b.ratioFamilyCoeval[i]))
-              )
-            : []
-        )
-      )
-    ),
+  coevalMedians: (d: MilkyWayData) => between(extent(MW_RATIO_SETS.coevalMedians(d))),
+  familyCoevalMedians: (d: MilkyWayData) => between(extent(MW_RATIO_SETS.familyCoevalMedians(d))),
   bIsoMw: (d: MilkyWayData) =>
     between(extent(MW_SURVEYS.flatMap((name) => survey(d, name).bins.map((b) => b.bIsothermal)))),
   inversionRho0: (d: MilkyWayData) => inversionText(d.inversions, (inv) => inv.rho0, 3),
@@ -360,10 +386,7 @@ export const MW_METRICS = {
         })
       )
     ),
-  jeansOverTracer: (d: MilkyWayData) =>
-    between(
-      extent(MW_SURVEYS.flatMap((name) => survey(d, name).bins.map((b) => b.jeans / b.tracer)))
-    ),
+  jeansOverTracer: (d: MilkyWayData) => between(extent(MW_RATIO_SETS.jeansOverTracer(d))),
   jeansBelowTracer: (d: MilkyWayData) => {
     const ratios = MW_SURVEYS.flatMap((name) => survey(d, name).bins.map((b) => b.jeans / b.tracer))
     return `${ratios.filter((r) => r < 1).length} of ${ratios.length}`
@@ -391,12 +414,7 @@ export const MW_METRICS = {
     ),
   mwTwoBetaZ: (d: MilkyWayData) =>
     between(extent(MW_SURVEYS.map((name) => 2 * range(d, name, 0).betaZ.value))),
-  tracerMedians: (d: MilkyWayData) => {
-    const [lo, hi] = extent(
-      MW_SURVEYS.map((name) => median(survey(d, name).bins.map((b) => b.ratioTracer.value)))
-    )
-    return between([lo, hi])
-  },
+  tracerMedians: (d: MilkyWayData) => between(extent(MW_RATIO_SETS.mwTracerMedians(d))),
   tracerBelowOne: (d: MilkyWayData) => {
     const ratios = MW_SURVEYS.flatMap((name) =>
       survey(d, name).bins.map((b) => b.ratioTracer.value)
@@ -411,6 +429,18 @@ export const MW_METRICS = {
   apogeeTracerTrend2: (d: MilkyWayData) => trendText(range(d, 'apogee', 2).tracer),
   distmassTracerTrend0: (d: MilkyWayData) => trendText(range(d, 'apogee_distmass', 0).tracer),
   distmassTracerTrend2: (d: MilkyWayData) => trendText(range(d, 'apogee_distmass', 2).tracer),
+  lamostTracerTrendValue0: (d: MilkyWayData) => trendValueText(range(d, 'lamost', 0).tracer),
+  apogeeTracerTrendValue0: (d: MilkyWayData) => trendValueText(range(d, 'apogee', 0).tracer),
+  distmassTracerTrendValue0: (d: MilkyWayData) =>
+    trendValueText(range(d, 'apogee_distmass', 0).tracer),
+  lamostTracerTrendValue2: (d: MilkyWayData) => trendValueText(range(d, 'lamost', 2).tracer),
+  apogeeTracerTrendValue2: (d: MilkyWayData) => trendValueText(range(d, 'apogee', 2).tracer),
+  distmassTracerTrendValue2: (d: MilkyWayData) =>
+    trendValueText(range(d, 'apogee_distmass', 2).tracer),
+  lamostSheetTrendValue0: (d: MilkyWayData) => trendValueText(range(d, 'lamost', 0).sheet),
+  apogeeSheetTrendValue0: (d: MilkyWayData) => trendValueText(range(d, 'apogee', 0).sheet),
+  distmassSheetTrendValue0: (d: MilkyWayData) =>
+    trendValueText(range(d, 'apogee_distmass', 0).sheet),
   lamostEta: (d: MilkyWayData) => etaText(range(d, 'lamost', 0).eta),
   apogeeEta: (d: MilkyWayData) => etaText(range(d, 'apogee', 0).eta),
   distmassEta: (d: MilkyWayData) => etaText(range(d, 'apogee_distmass', 0).eta),
@@ -515,8 +545,7 @@ export const MW_METRICS = {
   },
   dispersionSun: (d: MilkyWayData) => dispersionText(d.imigCells.dispersion.imigSun),
   tracerGrowth: (d: MilkyWayData) => `$\\sigma_z^{${tracerGrowth(d.estimators).slope.toFixed(2)}}$`,
-  estimatorWhole: (d: MilkyWayData) =>
-    between(extent(d.estimators.map((e) => e.exponentialWhole / e.exponential))),
+  estimatorWhole: (d: MilkyWayData) => between(extent(MW_RATIO_SETS.estimatorWhole(d))),
   gradientRange: (d: MilkyWayData) =>
     between(extent(d.surveys.flatMap((s) => s.bins.map((b) => b.gradient)))),
   distmassTracerOld: (d: MilkyWayData) =>
@@ -633,11 +662,19 @@ function magnitudeRatios(
     )
 }
 
+/** The ratios of heights of the checks of the Milky Way sample that the paper quotes as percentages. */
+export const CHECK_RATIO_SETS = {
+  // The median of the tracer over the counts of each survey, with the ages drawn again.
+  ageTracerMedians: (d: MwChecks) =>
+    redrawn(d).map((s) => median(s.bins.map((b) => b.ratioTracer.value))),
+  // h_Z of the bright over the faint half of the matches of each bin.
+  magnitude: (d: MwChecks) => magnitudeRatios(d).map((r) => r.ratio)
+} satisfies Record<string, RatioSet<MwChecks>>
+
 export const CHECK_METRICS = {
   ageRealizations: (d: MwChecks) => String(d.ageErrors.length),
   checkBootstrap: (d: MwChecks) => String(d.nBootstrap),
-  ageTracerMedians: (d: MwChecks) =>
-    between(extent(redrawn(d).map((s) => median(s.bins.map((b) => b.ratioTracer.value))))),
+  ageTracerMedians: (d: MwChecks) => between(extent(CHECK_RATIO_SETS.ageTracerMedians(d))),
   ageTracerTrends0: (d: MwChecks) =>
     between(extent(redrawn(d).map((s) => surveyRange(s, 0).tracer.value)), 3),
   ageTracerTrendMax0: (d: MwChecks) =>
@@ -651,7 +688,7 @@ export const CHECK_METRICS = {
       1
     ),
   ageEta0: (d: MwChecks) => between(extent(redrawn(d).map((s) => surveyRange(s, 0).eta.value))),
-  magnitudeRatioRange: (d: MwChecks) => between(extent(magnitudeRatios(d).map((r) => r.ratio))),
+  magnitudeRatioRange: (d: MwChecks) => between(extent(CHECK_RATIO_SETS.magnitude(d))),
   magnitudeWithin2: (d: MwChecks) => {
     const all = magnitudeRatios(d)
     return `${all.filter((r) => r.sigmas <= 2).length} of ${all.length}`

@@ -104,6 +104,11 @@ export function trendText(trend: Trend): string {
   return `${plusMinus(trend.value, trend.err)} (${signed(significance(trend), 1)} standard errors)`
 }
 
+/** A trend with its error, for a table whose reader compares the two. */
+export function trendValueText(trend: Trend): string {
+  return plusMinus(trend.value, trend.err)
+}
+
 /** The comparisons of every halo over every range of `AGE_RANGES`. */
 export function exponentComparisons(data: StatusData): readonly ExponentComparison[] {
   return data.halos.flatMap((halo) =>
