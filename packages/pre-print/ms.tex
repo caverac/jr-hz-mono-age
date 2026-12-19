@@ -251,24 +251,22 @@
 \email{r.j.grand@ljmu.ac.uk}
 
 \begin{abstract}
-We test two models that relate the thickness of a population of stars of one age to its vertical
-velocity dispersion $\sigz$. One treats the population as an isothermal tracer of the potential of
-all the mass, $\rho \propto \exp(-\dPhi/\sigz^2)$. The other treats it as a self-gravitating
-isothermal sheet, whose thickness $z_0 = \sigz^2/(\pi G \Sigma)$ grows as $\sigz^2$. In
-\populations\ populations of 1\,Gyr from four Auriga disks, the tracer predicts \tracerWithinTen\ scale heights within 10 percent at
-every age, but the sheet predicts only \sheetWithinTen, giving
-young populations thinner and old ones thicker than measured. The tracer works because a
-population of one age holds a small part of the mass of its disk, so its thickness is set by the
-potential of all the mass rather than by its own. In that potential the thickness grows as
-$\sigz^\eta$, with $\eta$ of \etaRange\ rather than 2, so it grows with age more slowly than the
-sheet predicts. Summed over ages, the tracers also reproduce the thickness of whole disks and
-their flaring. Near the Sun, Gaia star counts split by LAMOST and APOGEE ages follow the tracer
-with no trend with age. The counted heights match those of the tracer in potentials that have
-the measured local density. Fitted for that density instead, the counts give
-\inversionRhoZero\,$\Msun\,\mathrm{pc}^{-3}$ on the three age scales, consistent with the 
-$0.097 \pm 0.013\,\Msun\,\mathrm{pc}^{-3}$ of the local census of
-McKee et al. (2015). The heights of Imig et al. (2025) agree with ours in the median but grow
-more slowly with age.
+We test two models that relate the thickness of a population of one age to its vertical velocity
+dispersion $\sigz$. One treats the population as an isothermal tracer of the total potential,
+$\rho \propto \exp(-\dPhi/\sigz^2)$. The other treats it as a self-gravitating isothermal sheet,
+whose thickness $z_0 = \sigz^2/(\pi G \Sigma)$ grows as $\sigz^2$. In \populations\ populations of
+1\,Gyr from four Auriga disks, the tracer predicts \tracerWithinTen\ scale heights within 10
+percent, but the sheet predicts only \sheetWithinTen, giving young populations thinner and old
+ones thicker than measured. The tracer works because a population of one age holds little of the
+mass of its disk, so the total potential sets its thickness. In that potential the thickness grows
+as $\sigz^\eta$, with $\eta$ of \etaRange\ rather than 2, so it grows with age more slowly than the
+sheet predicts. Summed over ages, the tracers also reproduce the thickness of whole disks and their
+flaring. Near the Sun, Gaia star counts split by LAMOST and APOGEE ages follow the tracer with no
+trend with age, matching its heights in potentials with the measured local density. Fitted for
+that density, they give \inversionRhoZero\,$\Msun\,\mathrm{pc}^{-3}$ on three age scales,
+consistent with the $0.097 \pm 0.013\,\Msun\,\mathrm{pc}^{-3}$ of the local census of McKee et al.
+(2015). The heights of Imig et al. (2025) agree with ours in the median but grow more slowly with
+age.
 \end{abstract}
 
 \keywords{Galaxy dynamics (591) --- Galaxy structure (622) --- Milky Way dynamics
@@ -1190,11 +1188,9 @@ We use the density fits of \citet{Imig2025}, released under CC BY 4.0 at
 
 \section*{Data availability}
 
-The code of the analysis, the records of every population from which the numbers and the figures
-of this paper are computed, and the script that writes those numbers into its text are public at
-\url{https://github.com/caverac/jr-hz-mono-age}. The documentation of the project, at
-\url{https://caverac.github.io/jr-hz-mono-age/}, describes each step of the analysis next to the
-commands that reproduce it.
+The code of the analysis along with the records of every population from which the numbers and the figures
+of this paper are computed, are public at
+\url{https://github.com/caverac/jr-hz-mono-age}.
 
 \appendix
 
