@@ -1,3 +1,14 @@
+# [1.8.0](https://github.com/caverac/jr-hz-mono-age/compare/v1.7.1...v1.8.0) (2026-12-19)
+
+### Bug Fixes
+
+- **pre-print:** move the paper to Level 3, add the convergence appendix and the data availability ([bb2a952](https://github.com/caverac/jr-hz-mono-age/commit/bb2a952185a0b2648eb192a4983bfacc06fa7d1b))
+
+### Features
+
+- add the Level 3 records and portraits of Au16, Au23, Au24 and Au27 ([288b07e](https://github.com/caverac/jr-hz-mono-age/commit/288b07ec4c9c3c46e4546b6e92fd4e59e93bfd7c))
+- **experiments:** add a --level option to run the Auriga commands at Level 3 ([bec7d5f](https://github.com/caverac/jr-hz-mono-age/commit/bec7d5f24fcea61eb8021b17c4b8016aefb47152))
+
 ## [1.7.1](https://github.com/caverac/jr-hz-mono-age/compare/v1.7.0...v1.7.1) (2026-12-14)
 
 ### Bug Fixes
