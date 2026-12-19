@@ -31,7 +31,7 @@ def render_halos(selected: list[HaloSnapshot], data_dir: Path, figures_dir: Path
 @click.command("render")
 @figure_options
 def auriga_render(  # pylint: disable=too-many-arguments,too-many-positional-arguments
-    halos: tuple[int, ...], level: int, suite: str, snapshot: int, data_dir: Path, figures_dir: Path
+    halos: tuple[int, ...], level: int, suite: str, snapshot: int | None, data_dir: Path, figures_dir: Path
 ) -> None:
     """Draw the portrait of each of HALOS, colored by stellar age."""
     for line in render_halos(snapshots(halos, level, suite, snapshot), data_dir, figures_dir):

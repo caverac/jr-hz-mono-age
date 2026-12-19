@@ -9,16 +9,14 @@ stacked (:mod:`experiments._plotting`):
 2. ``ratios``: the tracer, the Jeans equation with the tilt term and the sheet over the
    measured h_Z, against age, filled for the disk populations and hollow for those hotter
    than ``SPHEROID_SIGMA_Z``;
-3. ``checks``: the trend over 2-10 Gyr of the tracer, of each check of its selection and
-   measurement and of the Jeans equation, as the mean of the halos over the halos in gray;
-4. ``flare``: the whole-disk h_Z of each ring and the sum of tracers over it;
-5. ``milky_way``: the tracer over the counts of each survey, in McMillan (2017) and across
+3. ``flare``: the whole-disk h_Z of each ring and the sum of tracers over it;
+4. ``milky_way``: the tracer over the counts of each survey, in McMillan (2017) and across
    the admissible potentials, with the Jeans equation;
-6. ``inversion``: the rho_0 at which every bin of a survey agrees, with the tracer and with the
+5. ``inversion``: the rho_0 at which every bin of a survey agrees, with the tracer and with the
    thin-layer population, against the measurement of McKee et al. (2015);
-7. ``imig``: our exponential fits and the published heights of Imig et al. (2025) against
+6. ``imig``: our exponential fits and the published heights of Imig et al. (2025) against
    sigma_z, cell by cell;
-8. ``window``: the fixed over the self-consistent h_Z of injected profiles and of the Auriga
+7. ``window``: the fixed over the self-consistent h_Z of injected profiles and of the Auriga
    populations.
 
 Every ratio of two heights is drawn as its logarithm, with the gray band of agreement within
@@ -34,7 +32,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
-from matplotlib.ticker import FixedLocator, FormatStrFormatter, NullFormatter, NullLocator
+from matplotlib.ticker import FixedLocator, FormatStrFormatter, NullFormatter
 from numpy.typing import NDArray
 
 from experiments._plotting import apply_house_style
@@ -44,8 +42,7 @@ from experiments.injection import Injection
 from experiments.mw_imig_cells import ImigCell, ImigCells, summary_cells
 from experiments.mw_pipeline import MilkyWay
 from experiments.mw_potentials import RHO0
-from experiments.populations import AgeBin, AgeRange, Trend
-from experiments.robustness import CheckSet
+from experiments.populations import AgeBin, AgeRange
 from experiments.tracer_sum import TracerSumRecord
 
 FloatArray = NDArray[np.float64]
@@ -61,7 +58,7 @@ SURVEY_MARKERS = {"lamost": "o", "apogee": "s", "apogee_distmass": "^"}
 
 @dataclass(frozen=True)
 class PaperRecords:
-    """The records the figures read: the seven halos, their sums of tracers, the injection test and the Milky Way."""
+    """The records the figures read: the halos, their sums of tracers, the injection test and the Milky Way."""
 
     halos: list[HaloAnalysis]
     sums: list[TracerSumRecord]
@@ -186,91 +183,11 @@ def ratios_figure(records: PaperRecords) -> Figure:
             age = np.array([b.age_median for b in chosen])
             _errorbar(axes, age, ln_ratio, err, "o", disk, legend if axes is panels[0] else None)
         axes.set_ylabel(label)
-    panels[0].set_ylim(-0.9, 1.4)
+    panels[0].set_ylim(-1.1, 1.4)
     panels[0].legend(loc="upper left")
     panels[-1].set_xlabel(r"$\tau\ (\mathrm{Gyr})$")
     panels[-1].set_xlim(0.0, 10.0)
     apply_house_style(fig)
-    return fig
-
-
-CheckGetter = Callable[[HaloAnalysis], tuple[float, float]]
-
-# The trends over 2-10 Gyr that the checks figure draws, one group of rows each: the tracer and
-# the checks of how the populations are selected and measured, then the Jeans equation.
-SELECTION_CHECKS: tuple[tuple[str, CheckGetter], ...] = (
-    ("tracer", lambda h: _trend(_range(h, 2.0, 10.0).trends["tracer"])),
-    ("disk stars", lambda h: _check_trend(h.checks.disk, False)),
-    ("bins of 0.25 Gyr", lambda h: _check_trend(h.checks.fine, False)),
-    (r"unclipped $\sigma_z$", lambda h: _check_trend(h.checks.all_stars, True)),
-)
-JEANS_CHECKS: tuple[tuple[str, CheckGetter], ...] = (
-    (r"Jeans, $\sigma_z(z)$", lambda h: _trend(_range(h, 2.0, 10.0).trends["jeans_sigma"])),
-    ("Jeans, tilt", lambda h: _trend(_range(h, 2.0, 10.0).trends["jeans"])),
-)
-HALO_MARKER_SCALE = 0.6  # the size of the point of a halo over that of the mean of the halos
-GROUP_HALF_HEIGHT = 0.36  # the rows of a group span its center +/- this, in units of the group spacing
-
-
-def _trend(trend: Trend) -> tuple[float, float]:
-    """Return the value and the error of a trend."""
-    return trend.value, trend.err
-
-
-def _check_trend(check: CheckSet, unclipped: bool) -> tuple[float, float]:
-    """Return the trend over 2-10 Gyr of the tracer of *check*, clipped or *unclipped*."""
-    found = next(r for r in check.ranges if r.lo == 2.0 and r.hi == 10.0)
-    return _trend(found.tracer_unclipped if unclipped else found.tracer)
-
-
-def inverse_variance_mean(values: FloatArray) -> tuple[float, float]:
-    """Return the mean of the first column of *values*, weighted by the inverse squares of the second, and its error."""
-    weights = 1.0 / values[:, 1] ** 2
-    total = float(np.sum(weights))
-    return float(np.sum(values[:, 0] * weights) / total), float(1.0 / np.sqrt(total))
-
-
-def _check_group(axes: Axes, group: Sequence[tuple[str, CheckGetter]], halos: list[HaloAnalysis]) -> None:
-    """Draw one group of rows per check of *group*: a gray row per halo, Au2 at the top, and their mean below them.
-
-    The means carry the message of the figure, so they are black and larger than the halos.
-    """
-    slots = np.linspace(-GROUP_HALF_HEIGHT, GROUP_HALF_HEIGHT, len(halos) + 1)
-    for row, (_, get) in enumerate(group):
-        values = np.array([get(halo) for halo in halos])
-        mean, err = inverse_variance_mean(values)
-        axes.errorbar(
-            values[:, 0], row + slots[:-1], xerr=values[:, 1], fmt="o", color=GUIDE_GRAY,
-            markersize=HALO_MARKER_SCALE * MARKER_SIZE, linewidth=ERROR_WIDTH, label="halo" if row == 0 else None,
-        )  # fmt: skip
-        axes.errorbar(
-            [mean], [row + slots[-1]], xerr=[err], fmt="D", color=INK, markersize=MARKER_SIZE, capsize=CAP_SIZE,
-            linewidth=LINE_WIDTH, label="mean of the halos" if row == 0 else None,
-        )  # fmt: skip
-    axes.axvline(0.0, color=INK, linewidth=LINE_WIDTH)
-    axes.set_yticks(np.arange(len(group)), [label for label, _ in group])
-    axes.set_ylim(len(group) - 0.5, -0.5)
-
-
-def checks_figure(records: PaperRecords) -> Figure:
-    """Return the trend gamma over 2-10 Gyr of the tracer, of each check and of the Jeans equation.
-
-    The top panel holds the tracer and the checks of how the populations are selected and
-    measured, the bottom panel the Jeans equation with the measured sigma_z(z), without and with
-    the tilt term. Each check is a group of rows: one gray point per halo, and in black the mean
-    of the halos weighted by their inverse variances.
-    """
-    fig, (top, bottom) = plt.subplots(
-        2, 1, sharex=True, figsize=(WIDTH, 4.2), height_ratios=[len(SELECTION_CHECKS), len(JEANS_CHECKS)]
-    )
-    _check_group(top, SELECTION_CHECKS, records.halos)
-    _check_group(bottom, JEANS_CHECKS, records.halos)
-    bottom.set_xlabel(r"$\gamma$, 2-10 Gyr")
-    bottom.legend(loc="upper center", bbox_to_anchor=(0.5, -0.36), ncols=2)
-    _style_with_legend_below(fig)
-    for axes in (top, bottom):
-        axes.yaxis.set_minor_locator(NullLocator())
-        axes.tick_params(axis="y", which="major", left=False, right=False)
     return fig
 
 
@@ -439,7 +356,6 @@ def window_figure(records: PaperRecords) -> Figure:
 FIGURES: dict[str, Callable[[PaperRecords], Figure]] = {
     "paper-eta": eta_figure,
     "paper-ratios": ratios_figure,
-    "paper-checks": checks_figure,
     "paper-flare": flare_figure,
     "paper-milky-way": milky_way_figure,
     "paper-inversion": inversion_figure,

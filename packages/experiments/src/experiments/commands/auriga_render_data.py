@@ -60,7 +60,7 @@ def auriga_render_data(  # pylint: disable=too-many-arguments,too-many-positiona
     halos: tuple[int, ...],
     level: int,
     suite: str,
-    snapshot: int,
+    snapshot: int | None,
     root: Path,
     pixels: int,
     sample: int,

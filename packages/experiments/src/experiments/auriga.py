@@ -3,9 +3,9 @@
 The release (Grand et al. 2024, MNRAS 532, 1814) is served only through Globus, from the
 collection "The Auriga Simulations" on the MPCDF DataHub. A halo of a suite at Level L
 lives under ``/level<L>/<suite>/halo_<N>/``, with one ``snapdir_<SSS>/`` and one
-``groups_<SSS>/`` per snapshot; at Level 4, snapshot 127 is z = 0. The local copy keeps
-the same layout under ``staging/auriga/``. Each halo directory also holds a
-``transfer.json``, which records the files the release listed, the Globus task that
+``groups_<SSS>/`` per snapshot; z = 0 is snapshot 63 at Level 3 and 127 at Level 4. The
+local copy keeps the same layout under ``staging/auriga/``. Each halo directory also holds
+a ``transfer.json``, which records the files the release listed, the Globus task that
 copied them and how that task ended.
 """
 
@@ -17,6 +17,14 @@ from pathlib import Path, PurePosixPath
 
 AURIGA_COLLECTION_ID = "02a2dbb8-f64d-4440-bafe-44b60b964501"
 MANIFEST_NAME = "transfer.json"
+
+# The z = 0 snapshot of each level: the release holds 64 snapshots at Level 3 and 128 at Level 4.
+Z0_SNAPSHOT: dict[int, int] = {3: 63, 4: 127}
+
+# The halos of the paper: those of Palicio et al. (2025, Table 1) that the release also holds at
+# Level 3, the resolution of the analysis. Level 4 serves the convergence check.
+PAPER_HALOS: tuple[int, ...] = (16, 23, 24, 27)
+PAPER_LEVEL = 3
 
 
 @dataclass(frozen=True)
@@ -55,6 +63,13 @@ class HaloSnapshot:
     def manifest_path(self, root: Path) -> Path:
         """Return the ``transfer.json`` of the halo under *root*."""
         return self.local_dir(root) / MANIFEST_NAME
+
+
+def z0_snapshot(halo: int, level: int) -> HaloSnapshot:
+    """Return the z = 0 snapshot of *halo* of the Original suite at *level*."""
+    if level not in Z0_SNAPSHOT:
+        raise ValueError(f"no z = 0 snapshot is known at Level {level}")
+    return HaloSnapshot(halo, level, snapshot=Z0_SNAPSHOT[level])
 
 
 @dataclass(frozen=True)

@@ -1,8 +1,8 @@
 """``experiments figures``: draw every figure from the data that the data commands cached.
 
-The halos are those of Palicio et al. (2025, Table 1) at Level 4, z = 0. A halo enters
-the mono-age figures when its ``analyze`` record exists, and the images when its
-``render-data`` maps exist; the others are reported and skipped::
+The halos are those of the paper (:data:`experiments.auriga.PAPER_HALOS`) at z = 0 of its
+level. A halo enters the mono-age figures when its ``analyze`` record exists, and the
+images when its ``render-data`` maps exist; the others are reported and skipped::
 
     experiments figures
 """
@@ -14,10 +14,9 @@ from pathlib import Path
 import click
 
 from experiments._paths import AURIGA_DATA_DIR, FIGURES_DIR
-from experiments.auriga import HaloSnapshot
+from experiments.auriga import PAPER_HALOS, PAPER_LEVEL, z0_snapshot
 from experiments.commands.auriga_plot import plot_halos
 from experiments.commands.auriga_render import render_halos
-from experiments.palicio import PALICIO_WINDOWS
 
 
 @click.command("figures")
@@ -37,7 +36,7 @@ from experiments.palicio import PALICIO_WINDOWS
 )
 def figures(data_dir: Path, figures_dir: Path) -> None:
     """Draw every figure whose data is cached under the data directory."""
-    halos = [HaloSnapshot(halo) for halo in sorted(PALICIO_WINDOWS)]
+    halos = [z0_snapshot(halo, PAPER_LEVEL) for halo in PAPER_HALOS]
     analyzed = [snap for snap in halos if (data_dir / f"{snap.stem}.json").exists()]
     rendered = [snap for snap in halos if (data_dir / f"{snap.stem}-maps.npz").exists()]
     for kind, have, command in (("analysis", analyzed, "analyze"), ("maps", rendered, "render-data")):

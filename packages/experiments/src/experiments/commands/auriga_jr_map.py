@@ -41,7 +41,7 @@ def auriga_jr_map(  # pylint: disable=too-many-arguments,too-many-positional-arg
     halos: tuple[int, ...],
     level: int,
     suite: str,
-    snapshot: int,
+    snapshot: int | None,
     root: Path,
     z_lim: float | None,
     l_kpc: float | None,

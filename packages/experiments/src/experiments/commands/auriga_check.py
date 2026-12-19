@@ -12,7 +12,7 @@ from experiments.snapshot_check import check_download
 
 @click.command("check")
 @snapshot_options
-def auriga_check(halos: tuple[int, ...], level: int, suite: str, snapshot: int, root: Path) -> None:
+def auriga_check(halos: tuple[int, ...], level: int, suite: str, snapshot: int | None, root: Path) -> None:
     """Check that the local copy of each halo in HALOS is complete and readable.
 
     The files must match the release listing of transfer.json in number and size, and

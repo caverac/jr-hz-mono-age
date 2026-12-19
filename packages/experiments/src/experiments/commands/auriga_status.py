@@ -58,7 +58,7 @@ def auriga_status(  # pylint: disable=too-many-arguments,too-many-positional-arg
     halos: tuple[int, ...],
     level: int,
     suite: str,
-    snapshot: int,
+    snapshot: int | None,
     root: Path,
     wait: bool,
     interval: int,

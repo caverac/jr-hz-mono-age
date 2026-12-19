@@ -57,7 +57,7 @@ def auriga_download(  # pylint: disable=too-many-arguments,too-many-positional-a
     halos: tuple[int, ...],
     level: int,
     suite: str,
-    snapshot: int,
+    snapshot: int | None,
     root: Path,
     destination: str,
     resubmit: bool,

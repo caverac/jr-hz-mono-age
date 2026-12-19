@@ -1,18 +1,19 @@
 """Tests of ``experiments auriga render-data``, ``plot`` and ``render``, and of ``experiments figures``.
 
 The mock galaxy of the session is linked as Au5 and Au6 (and as Au24 for ``figures``,
-which draws the halos of Palicio's table), so that the commands run on real snapshot
-chunks without a download.
+which draws the halos of the paper), so that the commands run on real snapshot chunks
+without a download.
 """
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 import pytest
 from conftest import MOCK_SNAPSHOT, MockRun, invoke, run
 
-from experiments.auriga import HaloSnapshot
+from experiments.auriga import PAPER_HALOS, PAPER_LEVEL, HaloSnapshot, z0_snapshot
 from experiments.commands._report import write_json
 
 
@@ -77,9 +78,15 @@ def test_figure_commands_need_their_data(dirs: dict[str, Path], tmp_path: Path) 
 
 
 def test_figures_draws_what_is_cached(dirs: dict[str, Path], tmp_path: Path) -> None:
-    """``figures`` draws the halos of Palicio's table that have data, and names the others."""
-    output = invoke("figures", "--data-dir", str(dirs["data"]), "--figures-dir", str(tmp_path))
-    assert "no analysis for Au2, Au3, Au16, Au19, Au23, Au27" in output
-    assert "no maps for Au2, Au3, Au16, Au19, Au23, Au27" in output
-    assert (tmp_path / f"{HaloSnapshot(24).stem}-mono-age.png").is_file()
-    assert (tmp_path / f"{HaloSnapshot(24).stem}-portrait.jpg").is_file()
+    """``figures`` draws the halos of the paper that have data at its level, and names the others."""
+    data, figures = tmp_path / "data", tmp_path / "figures"
+    data.mkdir()
+    paper = z0_snapshot(24, PAPER_LEVEL)
+    for suffix in (".json", "-maps.npz"):
+        shutil.copy(dirs["data"] / f"{HaloSnapshot(24).stem}{suffix}", data / f"{paper.stem}{suffix}")
+    output = invoke("figures", "--data-dir", str(data), "--figures-dir", str(figures))
+    missing = ", Au".join(str(halo) for halo in PAPER_HALOS if halo != 24)
+    assert f"no analysis for Au{missing}" in output
+    assert f"no maps for Au{missing}" in output
+    assert (figures / f"{paper.stem}-mono-age.png").is_file()
+    assert (figures / f"{paper.stem}-portrait.jpg").is_file()

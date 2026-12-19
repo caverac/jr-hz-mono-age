@@ -15,7 +15,7 @@ from pathlib import Path
 import click
 
 from experiments._paths import AURIGA_DATA_DIR
-from experiments.commands._auriga import require, snapshots
+from experiments.commands._auriga import require, snapshot_option, snapshots
 from experiments.commands._report import write_json
 from experiments.commands.auriga_analyze import result_name
 from experiments.commands.auriga_jr_map import jr_map_name
@@ -30,7 +30,7 @@ RELATION_NAME = "jr-relation.json"
 @click.argument("halos", nargs=-1, required=True, type=click.IntRange(min=1))
 @click.option("--level", default=4, show_default=True, help="Resolution level of the release.")
 @click.option("--suite", default="Original", show_default=True, help="Simulation suite of the release.")
-@click.option("--snapshot", default=127, show_default=True, help="Snapshot number; 127 is z = 0 at Level 4.")
+@snapshot_option
 @click.option(
     "--data-dir",
     default=AURIGA_DATA_DIR,
@@ -38,7 +38,7 @@ RELATION_NAME = "jr-relation.json"
     type=click.Path(file_okay=False, path_type=Path),
     help="Directory of the records, and of the result.",
 )
-def auriga_jr_relation(halos: tuple[int, ...], level: int, suite: str, snapshot: int, data_dir: Path) -> None:
+def auriga_jr_relation(halos: tuple[int, ...], level: int, suite: str, snapshot: int | None, data_dir: Path) -> None:
     """Fit J_R,w against the measured and the predicted whole-disk h_Z across HALOS."""
     points = []
     for snap in snapshots(halos, level, suite, snapshot):

@@ -57,7 +57,7 @@ def auriga_equilibrium(  # pylint: disable=too-many-arguments,too-many-positiona
     halos: tuple[int, ...],
     level: int,
     suite: str,
-    snapshot: int,
+    snapshot: int | None,
     root: Path,
     n_bootstrap: int,
     out_dir: Path,

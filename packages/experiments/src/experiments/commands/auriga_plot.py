@@ -31,7 +31,7 @@ def plot_halos(selected: list[HaloSnapshot], data_dir: Path, figures_dir: Path) 
 @click.command("plot")
 @figure_options
 def auriga_plot(  # pylint: disable=too-many-arguments,too-many-positional-arguments
-    halos: tuple[int, ...], level: int, suite: str, snapshot: int, data_dir: Path, figures_dir: Path
+    halos: tuple[int, ...], level: int, suite: str, snapshot: int | None, data_dir: Path, figures_dir: Path
 ) -> None:
     """Draw the mono-age figure of each of HALOS."""
     for line in plot_halos(snapshots(halos, level, suite, snapshot), data_dir, figures_dir):

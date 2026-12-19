@@ -33,10 +33,11 @@ from the collection "The Auriga Simulations"
 (`02a2dbb8-f64d-4440-bafe-44b60b964501`). A download is a Globus transfer from that
 collection to a Globus Connect Personal (GCP) collection on this machine, which runs in
 Docker (`docker/compose.yaml`) and can write to `staging/auriga/` only.
-`experiments auriga download` submits one transfer per halo, of `snapdir_127/` and
-`groups_127/` (z = 0 at Level 4), with checksums verified by Globus. It lists the
+`experiments auriga download` submits one transfer per halo, of the snapshot and the group
+catalog at z = 0 of the level, `snapdir_063/` and `groups_063/` at Level 3 or
+`snapdir_127/` and `groups_127/` at Level 4, with checksums verified by Globus. It lists the
 files of the release before submitting, and writes that listing, with the sizes and the
-task ID, to `staging/auriga/level4/Original/halo_<N>/transfer.json`. `status` adds the
+task ID, to `staging/auriga/level<L>/Original/halo_<N>/transfer.json`. `status` adds the
 state of the task to the same file.
 
 The release asks every publication that uses its data to cite Grand et al. (2017) and
@@ -71,15 +72,19 @@ Steps 1 to 3 are done once per machine.
    long as the command runs:
 
    ```bash
-   uv run experiments auriga download 2 3 16 19 23 24 27
-   caffeinate -i uv run experiments auriga status 2 3 16 19 23 24 27 --wait
-   uv run experiments auriga check 2 3 16 19 23 24 27
+   uv run experiments auriga download 16 23 24 27 --level 3
+   caffeinate -i uv run experiments auriga status 16 23 24 27 --level 3 --wait
+   uv run experiments auriga check 16 23 24 27 --level 3
    ```
+
+   The same commands without `--level 3` fetch the same halos at Level 4, which the
+   comparison of the two resolutions uses.
 
 `check` compares the local files with the listing in `transfer.json`, then opens every
 HDF5 chunk and checks its row counts against the headers. It also reports the particles
 that sit exactly on the center of the main subhalo, which the AGAMA potential fit must
-leave out. The z = 0 snapshot and catalog of Au24 at Level 4 take 6.8 GB. The
+leave out. The z = 0 snapshot and catalog of Au24 take 6.8 GB at Level 4 and 52.9 GB at
+Level 3. The
 `globus` service restarts with Docker Desktop until
 `docker compose -f docker/compose.yaml stop globus`.
 
@@ -92,7 +97,7 @@ record to `assets/data/auriga/`:
 
 ```bash
 OMP_NUM_THREADS=4 caffeinate -i uv run experiments auriga mock-check
-OMP_NUM_THREADS=4 caffeinate -i uv run experiments auriga analyze 2 3 16 19 23 24 27
+OMP_NUM_THREADS=4 caffeinate -i uv run experiments auriga analyze 16 23 24 27 --level 3
 ```
 
 The analysis of one halo runs in these steps:
@@ -115,7 +120,8 @@ The analysis of one halo runs in these steps:
 
 Palicio's window of each halo, $Z_{\rm lim}$ and $L_{\rm kpc}$, comes from Palicio et al.
 (2025, A&A 695, A193, Table 1) through `palicio.py`; `--z-lim` and `--l-kpc` replace it.
-With `OMP_NUM_THREADS=4`, Au24 at Level 4 takes about 3 min and 3.7 GB of memory.
+With `OMP_NUM_THREADS=4`, Au24 takes about 3 min and 3.7 GB of memory at Level 4, while Au23
+takes about 64 min and 9.4 GB at Level 3.
 
 The mock (`mock.py`) samples an AGAMA disk and halo and five quasi-isothermal stellar
 populations, and writes them as Arepo chunks, tilted, moving and wrapped across two faces
@@ -132,9 +138,9 @@ only the documentation site shows, goes there as a JPEG, several times smaller t
 PNG for a smooth image. A figure is rewritten only when its pixels change.
 
 ```bash
-uv run experiments auriga render-data 2 3 16 19 23 24 27   # maps and star samples, ~10 s per halo
-uv run experiments auriga plot 2 3 16 19 23 24 27          # <stem>-mono-age, from the analyze records
-uv run experiments auriga render 2 3 16 19 23 24 27        # <stem>-portrait.jpg, for the docs only
+uv run experiments auriga render-data 16 23 24 27 --level 3   # maps and star samples, ~1 min per halo
+uv run experiments auriga plot 16 23 24 27 --level 3          # <stem>-mono-age, from the analyze records
+uv run experiments auriga render 16 23 24 27 --level 3        # <stem>-portrait.jpg, for the docs only
 uv run experiments figures                                 # all of the above from whatever data is cached
 ```
 
