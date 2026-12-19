@@ -25,9 +25,10 @@ export function plusMinus(value: number, err: number, digits = 3, withSign = tru
   return `\${${shown} \\pm ${err.toFixed(digits)}}$`
 }
 
-/** The range from `lo` to `hi`, with `digits` decimals. */
+/** The range from `lo` to `hi`, with `digits` decimals, or one value when both ends round to it. */
 export function between([lo, hi]: readonly [number, number], digits = 2): string {
-  return `${fixed(lo, digits)} to ${fixed(hi, digits)}`
+  const [shownLo, shownHi] = [fixed(lo, digits), fixed(hi, digits)]
+  return shownLo === shownHi ? shownLo : `${shownLo} to ${shownHi}`
 }
 
 /** `value` as a percentage, with `digits` decimals. */

@@ -167,7 +167,7 @@ const ENTRIES: readonly LegendEntry[] = [
 ]
 
 /**
- * The h_Z that one prediction gives every mono-age population of the seven Auriga halos
+ * The h_Z that one prediction gives every mono-age population of the Auriga halos
  * against the h_Z measured in the self-consistent window, on logarithmic axes. The markers
  * move to their new places when the reader picks another prediction.
  */

@@ -15,7 +15,7 @@ key, and overlapping points add their light.
 
 The controls on the view move the camera. Drag to turn the disk, or fly to a face-on,
 tilted or edge-on view with the buttons in the upper right corner. The distance slider
-moves the camera along its line of sight. The halo menu loads another of the seven
+moves the camera along its line of sight. The halo menu loads another of the four
 disks. The bar in the lower left corner gives the length scale: in a perspective view a
 length on screen depends on its depth, so the bar holds at the depth of the center of
 the disk.
@@ -27,7 +27,7 @@ rendered images, so that one mono-age population can be seen at a time.
 ## Reproducing the sample
 
 ```bash
-uv run experiments auriga render-data 2 3 16 19 23 24 27
+uv run experiments auriga render-data 16 23 24 27 --level 3
 ```
 
 The sample of each halo goes to `assets/data/auriga/` as a binary of int16 positions (pc)

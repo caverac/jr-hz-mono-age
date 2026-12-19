@@ -6,8 +6,8 @@ import GalaxyGallery from '@site/src/components/render/GalaxyGallery'
 
 # Rendered disks
 
-These images show the stars of the seven Auriga disks of Palicio et al. (2025) at
-$z = 0$, face-on and edge-on, in the frame of each disk and within 25 kpc of its center.
+These images show the stars of the four Auriga disks of the analysis at $z = 0$, at Level 3,
+face-on and edge-on, in the frame of each disk and within 25 kpc of its center.
 The Python package draws them from the star particles of the snapshots.
 
 <GalaxyGallery />
@@ -19,36 +19,42 @@ representative age of 1, 3, 5, 7 and 11 Gyr. Faint pixels are smoothed more than
 ones, which removes the particle noise of the outskirts without blurring the center. The
 edge-on view covers $|z| < 7.5$ kpc.
 
-## Why these seven halos
+## Why these four halos
 
 The public data release of the Auriga Project holds 30 halos of the Original suite at
-Level 4, the resolution used here, and 6 at Level 3, besides suites of lower mass
-and runs without baryons ([data release](https://wwwmpa.mpa-garching.mpg.de/auriga/data.html)).
-We analyze the seven Auriga halos among the simulations of Palicio et al. (2025, Table 1):
-Au2, Au3, Au16, Au19, Au23, Au24 and Au27. Their paper does not say which of its 23
-galaxies enter the fit of the $J_R$-$h_Z$ relation, which leaves out outliers by clipping
-(their Fig. 9). Taking the same seven lets each halo
-keep the windows $Z_\mathrm{lim}$ and $L_\mathrm{kpc}$ of their Table 1, so that our heights
-can be compared with theirs directly ([Fixed-window bias](../status/window-bias),
-[Across galaxies](../status/across-galaxies)). No property of the halos entered the choice,
-whose only purpose is that comparison.
+Level 4, its standard resolution, and 6 at Level 3, the resolution used here: Au6, Au16,
+Au21, Au23, Au24 and Au27, besides suites of lower mass and runs without baryons
+([data release](https://wwwmpa.mpa-garching.mpg.de/auriga/data.html)). Level 3 has dark
+matter particles of $4\times10^4\,M_\odot$ and a softening of 184 pc, against
+$3\times10^5\,M_\odot$ and 369 pc at Level 4 (Grand et al. 2017, Table 2).
 
-Palicio et al. chose their cosmological disks, these seven included, by eye: "These
+We analyze the halos that are both at Level 3 and among the seven Auriga simulations of
+Palicio et al. (2025, Table 1): Au16, Au23, Au24 and Au27. The other three of Palicio et
+al., Au2, Au3 and Au19, are not public at Level 3. Their paper does not say which of
+its 23 galaxies enter the fit of the $J_R$-$h_Z$ relation, which leaves out outliers by
+clipping (their Fig. 9). Taking halos of their sample lets each halo keep the windows
+$Z_\mathrm{lim}$ and $L_\mathrm{kpc}$ of their Table 1, so that our heights can be compared
+with theirs directly ([Fixed-window bias](../status/window-bias)). No property of the halos
+entered the choice, whose only purposes are that comparison and the highest resolution of
+the release. The same four halos at Level 4 test how the results depend on resolution
+([Overview](../status/overview)).
+
+Palicio et al. chose their cosmological disks, these four included, by eye: "These
 simulations represent Milky Way-like galaxies and were selected for the pronounced spiral
 arms shown in their pre-visualisation images" (Sect. 2.1). The criterion has no stated
 threshold, nor does the paper give a reason for leaving out the other 23 halos of the
-suite. The seven are therefore disks with visible spiral structure, not a random or
+suite. The four are therefore disks with visible spiral structure, not a random or
 complete sample of the Auriga galaxies. Au23 is likely barred, because its overdensity map
 "suggests the presence of a long bar in the central regions" (their Sect. 3.2). The tests
-of these pages hold for these seven halos. The other 23 have not been analyzed, although
+of these pages hold for these four halos. The other halos have not been analyzed, although
 the same commands would analyze them, with windows given by `--z-lim` and `--l-kpc`
 because Palicio et al. list none for them.
 
 ## Reproducing the images
 
 ```bash
-uv run experiments auriga render-data 2 3 16 19 23 24 27
-uv run experiments auriga render 2 3 16 19 23 24 27
+uv run experiments auriga render-data 16 23 24 27 --level 3
+uv run experiments auriga render 16 23 24 27 --level 3
 ```
 
 `render-data` reads each snapshot, rotates it into the frame of its disk and writes the

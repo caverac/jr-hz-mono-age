@@ -296,7 +296,7 @@ const ENTRIES: readonly LegendEntry[] = [
 ]
 
 /**
- * The measured h_Z of every mono-age population of the seven Auriga halos and of the Milky
+ * The measured h_Z of every mono-age population of the Auriga halos and of the Milky
  * Way against its sigma_z, on logarithmic axes, with the h_Z of the isothermal tracer of each
  * population joined in order of sigma_z, and the slopes eta = 1 and eta = 2 through the
  * median Auriga population.
