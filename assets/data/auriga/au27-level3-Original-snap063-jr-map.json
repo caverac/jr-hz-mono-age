@@ -1,0 +1,19 @@
+{
+  "snapshot": {
+    "halo": 27,
+    "level": 3,
+    "suite": "Original",
+    "snapshot": 63
+  },
+  "jr_map": {
+    "window": {
+      "l_kpc": 20.0,
+      "z_lim": 1.0
+    },
+    "n_stars": 12991918,
+    "n_cells": 8585,
+    "jr_w": 54.86203893124387,
+    "jr_cells_lo": 42.30140128358235,
+    "jr_cells_hi": 99.66468600565527
+  }
+}
