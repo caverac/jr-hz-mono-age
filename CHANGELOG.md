@@ -1,3 +1,9 @@
+## [1.8.1](https://github.com/caverac/jr-hz-mono-age/compare/v1.8.0...v1.8.1) (2026-12-19)
+
+### Bug Fixes
+
+- **pre-print:** trim the abstract below 250 words and shorten the data availability ([85e010d](https://github.com/caverac/jr-hz-mono-age/commit/85e010d076986dee9a4689a0c7958d9ff2658db1))
+
 # [1.8.0](https://github.com/caverac/jr-hz-mono-age/compare/v1.7.1...v1.8.0) (2026-12-19)
 
 ### Bug Fixes
