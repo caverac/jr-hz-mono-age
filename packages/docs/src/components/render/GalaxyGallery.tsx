@@ -39,7 +39,7 @@ export default function GalaxyGallery(): ReactNode {
         tabIndex={0}
         onKeyDown={onKeyDown}
         role="group"
-        aria-label="Portraits of the seven Auriga disks; the arrow keys change the halo"
+        aria-label="Portraits of the Auriga disks; the arrow keys change the halo"
       >
         <div className="gallery__stage">
           {HALOS.map((h) => (

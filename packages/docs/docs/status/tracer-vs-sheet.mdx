@@ -18,16 +18,16 @@ import TrendChart from '@site/src/components/status/TrendChart'
 
 # Tracer or sheet
 
-In the seven Auriga halos, the isothermal tracer in a fitted potential predicts the scale
-height of <Metric name="tracerWithin10" /> of the <Metric name="populations" /> mono-age
-populations within 10 percent, with a median ratio of <Metric name="tracerMedian" />, and
-reproduces how $h_Z$, and hence the slope $a = J_{R,\mathrm{med}}/h_Z$, changes with age in
-every halo. The heights grow with $\sigma_z$ as fast as the tracer of each halo's potential
-grows, within two standard errors in <Metric name="etaChordWithin2" /> halos. Over 2-10 Gyr
-the tracer falls slightly short of the oldest populations, because the dispersion of a
+In the four Auriga halos at Level 3, the isothermal tracer in a fitted potential predicts the
+scale height of <Metric name="tracerWithin10" /> of the <Metric name="populations" />
+mono-age populations within 10 percent, with a median ratio of <Metric name="tracerMedian" />,
+and reproduces how $h_Z$, and hence the slope $a = J_{R,\mathrm{med}}/h_Z$, changes with age
+in every halo. The heights grow with $\sigma_z$ as fast as the tracer of each halo's
+potential grows, within <Metric name="etaChordMaxSigma" /> standard errors. The tracer lies
+a few percent above the measured heights at every age, because the dispersion of a
 population grows with height, even within 0.25 Gyr of ages. The vertical Jeans equation,
-with the dispersion of each population measured at every height, removes that residual,
-with a tilt term that holds up the thick old populations of Au19. The self-gravitating sheet,
+with the dispersion of each population measured at every height, removes that offset. The
+self-gravitating sheet,
 the vertical half of the slope that the
 [companion paper](https://github.com/caverac/jr-hz-relation) derives for a whole disk, does
 not reproduce the heights of populations of one age, because it treats each population as
@@ -93,9 +93,10 @@ The tracer in the fitted potential predicts $h_Z$ within 5 percent in
 <Metric name="tracerWithin5" />, within 10 percent in <Metric name="tracerWithin10" /> and
 within 15 percent in <Metric name="tracerWithin15" /> of the
 <Metric name="populations" /> populations, with ratios from <Metric name="tracerRange" />
-and a median of <Metric name="tracerMedian" />. The populations thus have the heights that
-their own dispersions give them in the potential of the whole galaxy, from the youngest to
-the oldest, whose heights reach <Metric name="au19HzOld" /> kpc in Au19.
+and a median of <Metric name="tracerMedian" />, above 1 in <Metric name="tracerAbove1" />.
+The populations thus have, within a few percent, the heights that their own dispersions give
+them in the potential of the whole galaxy, from the youngest to the oldest, whose heights
+reach <Metric name="hzMax" /> kpc.
 
 <HaloTable />
 
@@ -105,7 +106,7 @@ $\eta = d\ln h_Z/d\ln\sigma_z$, the slope of the weighted least-squares line of 
 against $\ln\sigma_z$ over the ten bins of 0-10 Gyr. Both coordinates carry errors, so each
 bin is weighted by the inverse of $(\delta h_Z/h_Z)^2 + \eta^2(\delta\sigma_z/\sigma_z)^2$,
 refitted until $\eta$ converges, with the error scaled by $\sqrt{\chi^2_\nu}$ as for a trend
-(`experiments.populations.fit_eta`). Across the seven halos $\eta$ spans
+(`experiments.populations.fit_eta`). Across the four halos $\eta$ spans
 <Metric name="etaRange" />, with errors of <Metric name="etaErrRange" />, between the value
 of 1 that a harmonic potential gives and the value of 2 of a potential that grows linearly
 with height: the populations sample the curvature of the potential near the plane more than
@@ -131,11 +132,8 @@ in the self-consistent window, and take central differences of $\ln h_Z$ in $\ln
 core of the potential, to <Metric name="curveEtaAt40" /> at 40 km/s, and to at most
 <Metric name="curveEtaMax" /> at the hottest dispersions. Over the $\sigma_z$ of the
 populations of each halo, its mean, the slope of the chord of $\ln h_Z$ against
-$\ln\sigma_z$, falls below the measured $\eta$ by <Metric name="etaChordDiff" />, within two
-standard errors in <Metric name="etaChordWithin2" /> halos. The exception is Au19, whose
-$\eta$ of <Metric name="au19Eta" /> exceeds the chord of <Metric name="au19Chord" />: its old
-populations are thicker than the tracer allows, as the
-[vertical Jeans equation](#the-vertical-jeans-equation) explains. The slope stays below 2
+$\ln\sigma_z$, differs from the measured $\eta$ by <Metric name="etaChordDiff" />, within
+<Metric name="etaChordMaxSigma" /> standard errors in every halo. The slope stays below 2
 over the whole grid. In <Metric name="curveNoScaleCount" /> halos the window finds no scale from
 <Metric name="curveNoScale" /> km/s on, where $2h_Z$ of the tracer would exceed the 12 kpc of
 the grid of heights. The hottest population of each of those halos lies a factor of at least
@@ -177,15 +175,16 @@ Over 0-10 Gyr, the trend of the tracer lies within <Metric name="trendMax0" /> s
 errors of 0 in every halo, with values from <Metric name="trendRange0" />. The tracer thus
 reproduces how $h_Z$, and hence $a$, changes with age across the ten bins of each halo.
 
-Over 2-10 Gyr, the trend of the tracer lies more than 2 standard errors from 0 in
-<Metric name="trendOutside2" />. More generally, <Metric name="trendNegative2" />
-trends over 2-10 Gyr are negative, with a median of <Metric name="trendMedian2" />. If the
-trends of the seven halos, which are independent simulations, scattered symmetrically
-about 0, a split of signs this unequal would occur with a probability of
-<Metric name="trendSignTest2" /> (sign test). The tracer therefore appears to fall slightly
-short of the thickness of the oldest populations, by an amount that only some halos resolve
-on their own. The [vertical Jeans equation](#the-vertical-jeans-equation) traces
-this residual to the isothermal assumption.
+Over 2-10 Gyr, the trend of the tracer lies more than 2 standard errors from 0 only in
+<Metric name="trendOutside2" />. Of the four trends over 2-10 Gyr,
+<Metric name="trendNegative2" /> are negative, with a median of
+<Metric name="trendMedian2" /> and a mean weighted by their inverse variances of
+<Metric name="tracerTrendMean2" />. If the trends of the four halos, which are independent
+simulations, scattered symmetrically about 0, a split of signs this unequal would occur with
+a probability of <Metric name="trendSignTest2" /> (sign test). The tracer therefore shows no
+trend with age that the halos agree on: it stays above the measured heights by about the
+same amount at every age. The [vertical Jeans equation](#the-vertical-jeans-equation)
+traces this offset to the isothermal assumption.
 
 The $\chi^2$ per degree of freedom of the tracer's fits is <Metric name="tracerChi2Range" />,
 so the ratios scatter about a power law by more than their bootstrap errors, as the bumps
@@ -209,8 +208,8 @@ fits._
 
 ## The vertical Jeans equation
 
-The residual of the tracer over 2-10 Gyr comes from its two simplifying assumptions, which
-the vertical Jeans equation lets us drop. The tracer solves that equation for a steady,
+The offset of the tracer comes from its two simplifying assumptions, which the vertical
+Jeans equation lets us drop. The tracer solves that equation for a steady,
 axisymmetric population,
 
 $$
@@ -224,8 +223,8 @@ $\sigma_z$ can grow with height and its velocities can have heavier tails than o
 Gaussian. We measure, in slices of $|z|$ up to 12 kpc, the variance of $v_z$ of each
 population weighted by initial mass, without clipping, because the equation needs the
 second moment of all its stars. The slices reach that high because the self-consistent
-windows of the oldest populations of Au19 reach 8 kpc, and the equation holds $\sigma_z^2$
-and the tilt term constant above the last slice.
+window of a population reaches twice its $h_Z$, which is up to <Metric name="hzMax" /> kpc,
+and the equation holds $\sigma_z^2$ and the tilt term constant above the last slice.
 
 The tilt term needs the radial derivative of $\nu\sigma_{Rz}$, which the 1.5 kpc of the
 annulus measure poorly. We take it from the stars of each population over
@@ -262,43 +261,31 @@ profiles with the buttons "Jeans, $\sigma_z(z)$" and "Jeans, $\sigma_z(z)$ and t
 
 Without the tilt term, the Jeans heights match the measured ones within 10 percent in
 <Metric name="jeansSigmaWithin10" /> of the <Metric name="populations" /> populations, with a
-median ratio of <Metric name="jeansSigmaMedian" />. Their trends with age lie within 2
-standard errors of 0 in <Metric name="jeansSigmaWithin2" /> of the 14 cases. Over
-2-10 Gyr, <Metric name="jeansSigmaNegative2" /> trends are negative, so the pattern of
-signs of the tracer is gone. The difference between the tracer and these Jeans heights has
-two parts, the change of the dispersion with height and the full rather than the clipped
-second moment. The tracer of the unclipped $\sigma_z$ keeps the negative trends over 2-10 Gyr
+median ratio of <Metric name="jeansSigmaMedian" />, against <Metric name="tracerMedian" /> for
+the tracer. Their trends with age lie within 2 standard errors of 0 in
+<Metric name="jeansSigmaWithin2" /> of the 8 cases, two ranges of ages in each of the four
+halos. The difference between the tracer and these Jeans heights has two parts, the change
+of the dispersion with height and the full rather than the clipped second moment. The
+tracer of the unclipped $\sigma_z$ lies even farther above the measured heights, with a
+median ratio of <Metric name="unclippedMedian" />
 ([Checks](#disk-stars-finer-bins-and-clipping)), so the change of the dispersion with height
-is what removes them. A population whose dispersion grows with height is not one isothermal
-component, which is what the tracer assumes.
-
-The exception is Au19. Without the tilt term, its populations older than 5 Gyr reach
-<Metric name="au19JeansOld" /> of their measured $h_Z$, as short as in the tracer
-(<Metric name="au19Old" />), with a trend over 0-10 Gyr of
-<Metric name="au19JeansSigmaTrend0" />. These populations are hot and thick, with $h_Z$ of
-<Metric name="au19HzOld" /> kpc and a $\sigma_z$ that rises from
-<Metric name="au19SigmaPlane" /> km/s in the slice nearest the plane to
-<Metric name="au19SigmaHigh" /> km/s above 6 kpc. Their tilt term is negative in
-<Metric name="au19TiltNegative" /> slices between 1 and 5 kpc, so it opposes the vertical
-force of the potential. With it, their Jeans heights reach
-<Metric name="au19JeansTiltOld" /> of the measured ones, which brings the trend of Au19
-over 0-10 Gyr to <Metric name="au19JeansTrend0" />.
+is what removes the offset. A population whose dispersion grows with height is not one
+isothermal component, which is what the tracer assumes.
 
 With the tilt term, the Jeans heights lie within 10 percent in
 <Metric name="jeansWithin10" /> of the <Metric name="populations" /> populations, with a
 median ratio of <Metric name="jeansMedian" /> and <Metric name="jeansWithin2" /> of their
-14 trends within 2 standard errors of 0. Of their trends over 2-10 Gyr,
+8 trends within 2 standard errors of 0. Of their trends over 2-10 Gyr,
 <Metric name="jeansPositive2" /> are positive, a split that a symmetric scatter about 0
-would produce with a probability of <Metric name="jeansSignTest2" />. The Jeans heights
-with the tilt term may therefore grow slightly faster with age than the measured ones, by
-an amount below the error of each halo.
+would produce with a probability of <Metric name="jeansSignTest2" />, so the Jeans heights
+with the tilt term show no trend with age beyond the error of each halo.
 
 Because the Jeans equation with the tilt term holds for any steady axisymmetric population,
 its scatter about the measured heights, <Metric name="jeansRms" /> with ratios of
 <Metric name="jeansRange" />, measures what a test at one radius cannot remove: departures
 from a steady state and the noise of the measured profiles. It is the reference for any
-prediction of these heights, and the tracer's scatter of <Metric name="tracerRms" /> lies
-just above it.
+prediction of these heights. The tracer's scatter of <Metric name="tracerRms" /> lies above
+it mostly because of its offset, a median ratio of <Metric name="tracerMedian" />.
 
 ## Half-mass heights
 
@@ -313,14 +300,14 @@ window leaves out.
 The tracer's half-mass heights lie within 10 percent of the measured ones in
 <Metric name="halfMassTracerWithin10" /> populations, with a median ratio of
 <Metric name="halfMassTracerMedian" /> and an rms of <Metric name="halfMassTracerRms" />,
-and exceed them in only <Metric name="halfMassTracerAbove1" />. The shortfall is nearly the
-same at every age, because the trends of the ratio over 0-10 Gyr lie within
-<Metric name="halfMassTrendMax0" /> standard errors of 0, the farthest in Au19, and over
-2-10 Gyr <Metric name="halfMassTrendNegative2" /> are negative, none beyond
-<Metric name="halfMassTrendMax2" /> standard errors. With half-mass heights in place of
-$h_Z$, $\eta$ is <Metric name="etaHalfMassRange" />. The populations of every age therefore
-carry more of their mass far from the plane than the isothermal profile of their midplane
-$\sigma_z$, an excess that a window of $2h_Z$ weighs little. The Jeans heights trace it to the
+and exceed them in only <Metric name="halfMassTracerAbove1" />. The shortfall grows with
+age: the trends of the ratio are negative in <Metric name="halfMassTrendNegative0" />
+halos over 0-10 Gyr, up to <Metric name="halfMassTrendMax0" /> standard errors from 0, and in
+<Metric name="halfMassTrendNegative2" /> over 2-10 Gyr, up to
+<Metric name="halfMassTrendMax2" /> standard errors. With half-mass heights in
+place of $h_Z$, $\eta$ is <Metric name="etaHalfMassRange" />. The populations of every age
+therefore carry more of their mass far from the plane than the isothermal profile of their
+midplane $\sigma_z$, the old ones most, an excess that a window of $2h_Z$ weighs little. The Jeans heights trace it to the
 rise of $\sigma_z$ with height. With the measured $\sigma_z(z)$, their half-mass heights lie
 within 10 percent in <Metric name="halfMassJeansSigmaWithin10" /> populations, and with the
 tilt term in <Metric name="halfMassJeansWithin10" />, with an rms of
@@ -332,8 +319,8 @@ The sheet's half-mass heights lie within 10 percent in
 
 ## Disk stars, finer bins and clipping
 
-Three checks ask whether the residual of the tracer over 2-10 Gyr comes from how the
-populations are selected and measured (`experiments.robustness`). Each repeats the
+Three checks ask whether the offset of the tracer comes from how the populations are
+selected and measured (`experiments.robustness`). Each repeats the
 measurement of $\sigma_z$, $h_Z$ and the tracer in its own bins, with 100 bootstrap
 resamplings of its own, so that the main measurement does not change.
 
@@ -341,24 +328,23 @@ The annulus holds stars on orbits of every circularity $L_z/L_c(E)$, the angular
 a star over that of the circular orbit of the same energy in the fitted potential. Keeping
 only the stars above 0.7, on orbits of a disk, keeps <Metric name="diskMassRange" /> of the
 mass of a bin, the least in the oldest bins. With these stars alone, the tracer predicts
-$h_Z$ within 10 percent in <Metric name="diskWithin10" /> bins, its trends over 0-10 Gyr lie
-within <Metric name="diskTrendMax0" /> standard errors of 0, and over 2-10 Gyr
-<Metric name="diskTrendNegative2" /> are negative. The residual is therefore a property of the
-disk stars, not of the stars on orbits closer to a spheroid's that a bin of age also holds.
+$h_Z$ within 10 percent in <Metric name="diskWithin10" /> bins, with a median ratio of
+<Metric name="diskStarsMedian" /> and trends over 0-10 Gyr within
+<Metric name="diskTrendMax0" /> standard errors of 0. The offset is therefore a property of
+the disk stars, not of the stars on orbits closer to a spheroid's that a bin of age also
+holds.
 
 Bins of 0.25 Gyr hold a quarter of the ages of the main bins. The tracer predicts $h_Z$
 within 10 percent in <Metric name="fineWithin10" /> of them, a smaller share because each
-bin holds fewer stars, and over 2-10 Gyr <Metric name="fineTrendNegative2" /> of its trends
-are negative, up to <Metric name="fineTrendMax2" /> standard errors from 0. The residual thus
-does not come from the mixing of ages inside a bin of 1 Gyr. A population of 0.25 Gyr of
-ages is not one isothermal component either.
+bin holds fewer stars, with a median ratio of <Metric name="fineBinsMedian" />. The offset
+thus does not come from the mixing of ages inside a bin of 1 Gyr. A population of 0.25 Gyr
+of ages is not one isothermal component either.
 
 Without clipping, $\sigma_z$ keeps the tails of $v_z$, which raise the tracer heights by
 <Metric name="unclippedShift" />. The tracer of the unclipped $\sigma_z$ predicts $h_Z$
 within 10 percent in <Metric name="unclippedWithin10" /> bins, with a median ratio of
-<Metric name="unclippedMedian" />, and its trends over 2-10 Gyr are negative in
-<Metric name="unclippedTrendNegative2" /> halos. The clipping therefore does not cause the
-residual, and the clipped dispersion predicts the heights better.
+<Metric name="unclippedMedian" />. The clipping therefore does not cause the offset, which the
+unclipped dispersion makes larger.
 
 ## The shape of the vertical actions
 
@@ -398,9 +384,7 @@ forming giant molecular clouds (Grand et al. 2017).
 ## The steady state
 
 The tracer and the Jeans equation both assume a steady disk that is symmetric about its
-plane. Each halo departs from that state, but the old populations of Au19, whose thickness
-the tilt term explains, are no more disturbed than the populations of the other halos. We
-measure four departures in the stars of each population inside its self-consistent window
+plane, from which each halo departs. We measure four departures in the stars of each population inside its self-consistent window
 (`experiments.equilibrium`): the thickening rate
 $\langle \mathrm{sign}(z)\,v_z\rangle/\langle|z|\rangle$, which is
 $d\ln\langle|z|\rangle/dt$ for stars that stay in the annulus, the bending velocity
@@ -411,7 +395,7 @@ errors come from 300 bootstrap draws of the stars. The warp, a modulus, is posit
 without one, so its noise floor is about its error.
 
 ```bash
-uv run experiments auriga equilibrium 2 3 16 19 23 24 27
+uv run experiments auriga equilibrium 16 23 24 27 --level 3
 ```
 
 <MotionTable />
@@ -420,11 +404,9 @@ The young populations are the most disturbed: those younger than 5 Gyr bend by u
 <Metric name="youngBendingMax" /> km/s, their asymmetries reach
 <Metric name="youngAsymmetryMax" />, and their thickening rates reach
 <Metric name="youngThickeningMax" /> per Gyr. The populations older than 5 Gyr change their
-thickness more slowly, at most <Metric name="oldThickeningMax" /> per Gyr in any halo.
-Those of Au19 thicken at <Metric name="au19ThickeningOld" /> per Gyr, with asymmetries of
-<Metric name="au19AsymmetryOld" />. A single snapshot gives rates rather than amplitudes, so
-it cannot exclude an oscillation caught at a turning point. Nothing in Au19 calls for one,
-because the tilt term accounts for the thickness of its old populations.
+thickness more slowly, at <Metric name="thickeningOld" /> per Gyr, with errors of
+<Metric name="thickeningErrOld" /> per Gyr. A single snapshot gives rates rather than
+amplitudes, so it cannot exclude an oscillation caught at a turning point.
 
 ## The sheet
 

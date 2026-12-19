@@ -1,9 +1,10 @@
 /**
- * The numbers of the status pages that the records of the seven halos, the mock and the
- * injection test give, as inline math. They are plain functions of the records, so that the
+ * The numbers of the status pages that the records of the halos, the mock and the injection
+ * test give, as inline math. They are plain functions of the records, so that the
  * pages and the paper (`scripts/paper-numbers.ts`) quote the same numbers.
  */
 
+import { SOFTENING_KPC } from '@site/src/components/render/halos'
 import type {
   AgeBin,
   CheckRange,
@@ -35,7 +36,6 @@ import {
   exponentShifts,
   extent,
   family,
-  haloRecord,
   median,
   mockErrors,
   nearest,
@@ -47,7 +47,6 @@ import {
   significance,
   signTest,
   snapshotRatios,
-  trendText,
   wholeDiskRatios,
   windowComparison,
   within,
@@ -101,40 +100,9 @@ function meanTrend(d: StatusData, predictor: Predictor, lo: number): string {
   return plusMinus(mean, 1 / Math.sqrt(total))
 }
 
-/** The slices with lo <= |z| < hi of the Au19 populations older than 5 Gyr: sigma_z (km/s) and the tilt term. */
-function oldSlices(
-  d: StatusData,
-  lo: number,
-  hi: number
-): readonly { sigmaZ: number; tilt: number }[] {
-  return haloRecord(d, 'Au19')
-    .bins.filter((bin) => bin.ageLo >= 5)
-    .flatMap((bin) =>
-      bin.jeans.z.flatMap((z, i) =>
-        z >= lo && z < hi
-          ? [{ sigmaZ: Math.sqrt(bin.jeans.sigma2[i]), tilt: bin.jeans.tilt[i] }]
-          : []
-      )
-    )
-}
-
-/** The mean motions of the populations of the halo `label` with ages in [lo, hi) Gyr. */
-function motionsOf(d: StatusData, label: string, lo: number, hi: number): readonly MotionBin[] {
-  return haloRecord(d, label).motions.filter((bin) => bin.ageLo >= lo && bin.ageHi <= hi)
-}
-
 /** The mean motions of the populations of every halo with ages in [lo, hi) Gyr. */
 function allMotions(d: StatusData, lo: number, hi: number): readonly MotionBin[] {
-  return d.halos.flatMap((h) => motionsOf(d, h.label, lo, hi))
-}
-
-/** The trend of the prediction `predictor` of Au19 over 0-10 Gyr. */
-function au19Trend(d: StatusData, predictor: Predictor): string {
-  const range = ageRange(haloRecord(d, 'Au19'), 0, 10)
-  if (range === undefined) {
-    throw new Error('Au19 has no range of ages over 0-10 Gyr')
-  }
-  return trendText(range.trends[predictor])
+  return d.halos.flatMap((h) => h.motions.filter((bin) => bin.ageLo >= lo && bin.ageHi <= hi))
 }
 
 /** The sum of tracers over the measured h_Z, in the self-consistent window, in every radial range of every halo. */
@@ -158,8 +126,6 @@ const COLD_HZ = 1
 /** Populations thicker than these (kpc) reach where it is not. */
 const HOT_HZ = 1.5
 const HOTTEST_HZ = 2.5
-/** The gravitational softening (kpc) of the Level 4 Auriga star particles since z = 1 (Grand et al. 2017, Sect. 2). */
-const AURIGA_SOFTENING_KPC = 0.369
 
 /** The ratios of `predictor` over the populations that `keep` selects. */
 function ratiosWhere(
@@ -269,7 +235,13 @@ const isCold = (bin: AgeBin) => bin.measured.value < COLD_HZ
 const isHot = (bin: AgeBin) => bin.measured.value > HOT_HZ
 const isHottest = (bin: AgeBin) => bin.measured.value > HOTTEST_HZ
 const isDisk = (bin: AgeBin) => bin.sigmaZ.value <= SPHEROID_SIGMA_Z
-const isNearSoftening = (bin: AgeBin) => bin.measured.value < 2 * AURIGA_SOFTENING_KPC
+
+/** The populations thinner than twice the softening of the level of their halo. */
+function nearSoftening(d: StatusData): readonly AgeBin[] {
+  return d.halos.flatMap((h) =>
+    h.bins.filter((bin) => bin.measured.value < 2 * SOFTENING_KPC[h.level])
+  )
+}
 
 /** The numbers that the prose of the status pages and the paper quote, by name. */
 /** The Jeans height with the measured sigma_z(z) over the tracer, for the populations with ages in [lo, hi] Gyr. */
@@ -277,13 +249,6 @@ function jeansSigmaOverTracer(d: StatusData, lo: number, hi: number): readonly n
   return populations(d)
     .filter((b) => b.ageLo >= lo && b.ageHi <= hi)
     .map((b) => ratio(b, 'jeansSigma') / ratio(b, 'tracer'))
-}
-
-/** The ratios of `predictor` to the measured h_Z of the populations of Au19 older than 5 Gyr. */
-function au19Old(d: StatusData, predictor: Predictor): readonly number[] {
-  return haloRecord(d, 'Au19')
-    .bins.filter((bin) => bin.ageLo >= 5)
-    .map((bin) => ratio(bin, predictor))
 }
 
 /**
@@ -301,13 +266,12 @@ export const STATUS_RATIO_SETS = {
   halfMassSheet: (d: StatusData) => populations(d).map((b) => b.halfMassRatios.sheet.value),
   // The tracer in the potential of the snapshot over the tracer in the fit.
   snapshot: (d: StatusData) => d.halos.flatMap((h) => snapshotRatios(h)),
-  // The sum of tracers over the measured h_Z of each whole disk.
+  // The sum of tracers over the measured h_Z of each whole disk, by ring and age.
   sumMixture: (d: StatusData) => d.halos.map((h) => h.tracerSum.whole.ratioMixture.scaled.value),
+  // The same, with one tracer per ring of the sigma_z of all its stars.
+  sumSingle: (d: StatusData) => d.halos.map((h) => h.tracerSum.whole.ratioSingle.scaled.value),
   // The same, for the populations thinner than twice the softening.
-  nearSoftening: (d: StatusData) =>
-    populations(d)
-      .filter(isNearSoftening)
-      .map((bin) => bin.tracerSnapshot / bin.tracer),
+  nearSoftening: (d: StatusData) => nearSoftening(d).map((bin) => bin.tracerSnapshot / bin.tracer),
   // The tracer of the unclipped sigma_z over the tracer of the clipped one.
   unclipped: (d: StatusData) =>
     d.halos.flatMap((h) =>
@@ -315,8 +279,11 @@ export const STATUS_RATIO_SETS = {
     ),
   jeansSigmaOverTracerMid: (d: StatusData) => jeansSigmaOverTracer(d, 2, 6),
   jeansSigmaOverTracerOld: (d: StatusData) => jeansSigmaOverTracer(d, 8, 10),
-  au19JeansOld: (d: StatusData) => au19Old(d, 'jeansSigma'),
-  au19JeansTiltOld: (d: StatusData) => au19Old(d, 'jeans'),
+  // The tracer over h_Z in the checks: the stars on disk orbits alone, and bins of 0.25 Gyr.
+  diskStars: (d: StatusData) =>
+    d.halos.flatMap((h) => h.checks.disk.bins.map((b) => b.tracer.value)),
+  fineBins: (d: StatusData) =>
+    d.halos.flatMap((h) => h.checks.fine.bins.map((b) => b.tracer.value)),
   coeval: (d: StatusData) => populations(d).map((b) => b.coeval.ratio.value),
   coevalTracer: (d: StatusData) => withCoeval(d).map((b) => b.ratios.tracer.value),
   // The height in the fixed window over the height in the scaled window, for h_Z < 0.5 Z_lim.
@@ -420,7 +387,7 @@ export const STATUS_METRICS = {
   residualTop: (d: StatusData) =>
     fixed(Math.min(...d.halos.map((h) => h.residual.z[h.residual.z.length - 1])), 1),
   snapshotRange: (d: StatusData) => between(extent(STATUS_RATIO_SETS.snapshot(d))),
-  nearSofteningCount: (d: StatusData) => String(populations(d).filter(isNearSoftening).length),
+  nearSofteningCount: (d: StatusData) => String(nearSoftening(d).length),
   nearSofteningSnapshot: (d: StatusData) =>
     `${between(extent(STATUS_RATIO_SETS.nearSoftening(d).map(logPercent)), 1)} percent`,
   tracerChi2Range: (d: StatusData) =>
@@ -456,6 +423,8 @@ export const STATUS_METRICS = {
     })
     return `${all.filter((t) => Math.abs(significance(t)) <= 2).length} of ${all.length}`
   },
+  halfMassTrendNegative0: (d: StatusData) =>
+    negativeOf(d, (h) => ageRange(h, 0, 10)?.halfMassTrends.tracer ?? NO_TREND),
   halfMassTrendMax0: (d: StatusData) =>
     upTo(
       Math.max(
@@ -520,11 +489,13 @@ export const STATUS_METRICS = {
     const close = d.halos.filter((h) => Math.abs(eta010(h).value - chord(h)) <= 2 * eta010(h).err)
     return `${close.length} of ${d.halos.length}`
   },
-  au19Eta: (d: StatusData) => {
-    const e = eta010(haloRecord(d, 'Au19'))
-    return plusMinus(e.value, e.err, 2, false)
+  // The largest distance of the fitted eta from the mean slope of the tracer, in standard errors.
+  etaChordMaxSigma: (d: StatusData) =>
+    upTo(Math.max(...d.halos.map((h) => Math.abs(eta010(h).value - chord(h)) / eta010(h).err)), 1),
+  tracerAbove1: (d: StatusData) => {
+    const values = ratios(d, 'tracer')
+    return `${values.filter((r) => r > 1).length} of ${values.length}`
   },
-  au19Chord: (d: StatusData) => fixed(chord(haloRecord(d, 'Au19'))),
   halfMassTracerAbove1: (d: StatusData) => {
     const values = populations(d).map((b) => b.halfMassRatios.tracer.value)
     return `${values.filter((r) => r > 1).length} of ${values.length}`
@@ -551,6 +522,8 @@ export const STATUS_METRICS = {
     within10Of(
       finite(d.halos.flatMap((h) => h.checks.allStars.bins.map((b) => b.tracerUnclipped.value)))
     ),
+  diskStarsMedian: (d: StatusData) => fixed(median(finite(STATUS_RATIO_SETS.diskStars(d)))),
+  fineBinsMedian: (d: StatusData) => fixed(median(finite(STATUS_RATIO_SETS.fineBins(d)))),
   unclippedMedian: (d: StatusData) =>
     fixed(
       median(
@@ -686,28 +659,10 @@ export const STATUS_METRICS = {
   windowHighSech2: (d: StatusData) => fixed(windowRow(d, 1).curves.sech2),
   windowHighExponential: (d: StatusData) => fixed(windowRow(d, 1).curves.exponential),
   zLimRange: (d: StatusData) => between(extent(d.halos.map((h) => h.zLim)), 1),
-  au19JeansOld: (d: StatusData) => between(extent(STATUS_RATIO_SETS.au19JeansOld(d))),
-  au19JeansTiltOld: (d: StatusData) => between(extent(STATUS_RATIO_SETS.au19JeansTiltOld(d))),
-  au19TiltNegative: (d: StatusData) => {
-    const tilts = oldSlices(d, 1, 5).map((s) => s.tilt)
-    return `${tilts.filter((t) => t < 0).length} of the ${tilts.filter((t) => !Number.isNaN(t)).length}`
-  },
-  au19SigmaPlane: (d: StatusData) => between(extent(oldSlices(d, 0, 0.2).map((s) => s.sigmaZ)), 0),
-  au19SigmaHigh: (d: StatusData) => between(extent(oldSlices(d, 6, 12).map((s) => s.sigmaZ)), 0),
-  au19HzOld: (d: StatusData) =>
-    between(
-      extent(
-        haloRecord(d, 'Au19')
-          .bins.filter((bin) => bin.ageLo >= 5)
-          .map((bin) => bin.measured.value)
-      )
-    ),
   jeansPositive2: (d: StatusData) => {
     const values = trendsOf(d, 'jeans', 2).map((t) => t.value)
     return `${values.filter((v) => v > 0).length} of the ${values.length}`
   },
-  au19JeansSigmaTrend0: (d: StatusData) => au19Trend(d, 'jeansSigma'),
-  au19JeansTrend0: (d: StatusData) => au19Trend(d, 'jeans'),
   sumSingleScaled: (d: StatusData) =>
     between(extent(d.halos.map((h) => h.tracerSum.whole.ratioSingle.scaled.value))),
   sumSingleAboveOne: (d: StatusData) => {
@@ -724,21 +679,11 @@ export const STATUS_METRICS = {
     between(extent(d.halos.map((h) => h.tracerSum.whole.ratioSingle.palicio.value))),
   sumMixturePalicio: (d: StatusData) =>
     between(extent(d.halos.map((h) => h.tracerSum.whole.ratioMixture.palicio.value))),
-  au19ThickeningOld: (d: StatusData) =>
-    between(extent(motionsOf(d, 'Au19', 5, 10).map((b) => b.thickening.value)), 2),
-  au19AsymmetryOld: (d: StatusData) =>
-    between(extent(motionsOf(d, 'Au19', 5, 10).map((b) => b.asymmetry.value)), 3),
-  au19ThickeningErr: (d: StatusData) =>
-    between(extent(motionsOf(d, 'Au19', 5, 10).map((b) => b.thickening.err)), 2),
-  otherThickeningOld: (d: StatusData) =>
-    between(
-      extent(
-        d.halos
-          .filter((h) => h.label !== 'Au19')
-          .flatMap((h) => motionsOf(d, h.label, 5, 10).map((b) => b.thickening.value))
-      ),
-      2
-    ),
+  // The thickening rates (per Gyr) of the populations of 5-10 Gyr, and their errors.
+  thickeningOld: (d: StatusData) =>
+    between(extent(allMotions(d, 5, 10).map((b) => b.thickening.value)), 2),
+  thickeningErrOld: (d: StatusData) =>
+    between(extent(allMotions(d, 5, 10).map((b) => b.thickening.err)), 2),
   oldThickeningMax: (d: StatusData) =>
     fixed(Math.max(...allMotions(d, 5, 10).map((b) => Math.abs(b.thickening.value))), 1),
   youngThickeningMax: (d: StatusData) =>
@@ -761,23 +706,8 @@ export const STATUS_METRICS = {
     })
     return `${closer.length} of the ${d.halos.length}`
   },
-  sumMixtureShort: (d: StatusData) => {
-    const short = d.halos.filter((h) => h.tracerSum.whole.ratioMixture.scaled.value < 1)
-    return `${short.length} of the ${d.halos.length}`
-  },
-  au19ZLim: (d: StatusData) => fixed(haloRecord(d, 'Au19').zLim, 1),
-  au19WholePalicio: (d: StatusData) =>
-    fixed(haloRecord(d, 'Au19').tracerSum.whole.measured.palicio.value, 1),
   sumUnmodeledMax: (d: StatusData) =>
     percentUpTo(Math.max(...d.halos.map((h) => h.tracerSum.whole.unmodeledMixture)), 1),
-  au19Old: (d: StatusData) =>
-    between(
-      extent(
-        haloRecord(d, 'Au19')
-          .bins.filter((bin) => bin.ageLo >= 5)
-          .map((bin) => ratio(bin, 'tracer'))
-      )
-    ),
   mixtureThin: (d: StatusData) => {
     const thinnest = family(d.injection, 'mixture')[0]
     return thinnest === undefined ? 'none' : fixed(thinnest.fixed.median)

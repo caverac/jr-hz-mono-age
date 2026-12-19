@@ -208,7 +208,7 @@ function Plots({ data, width, shown, selected, onHover }: PlotProps): ReactNode 
 /**
  * The fixed-window h_Z over the self-consistent h_Z against h_Z / Z_lim: the injected
  * profiles of known shape (median and 16th to 84th percentiles over the draws) and the
- * mono-age populations of the seven halos. Below, the self-consistent fit of the injected
+ * mono-age populations of the halos. Below, the self-consistent fit of the injected
  * draws over the exact scale of their profile.
  */
 export default function WindowBiasChart(): ReactNode {

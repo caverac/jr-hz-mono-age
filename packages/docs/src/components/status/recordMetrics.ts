@@ -14,11 +14,7 @@ import {
   signed,
   upTo
 } from '@site/src/components/status/format'
-import {
-  type JrRelationData,
-  type LeftOut,
-  type Line
-} from '@site/src/components/status/jrRelation'
+import { type JrRelationData, type Line } from '@site/src/components/status/jrRelation'
 import {
   agrees,
   andList,
@@ -51,12 +47,6 @@ import type { MwChecks } from '@site/src/components/status/mwChecks'
 import type { RatioSet } from '@site/src/components/status/percentMetrics'
 import type { Estimate, Trend } from '@site/src/components/status/record'
 import * as d3 from 'd3'
-
-/** The halo whose removal moves the slope with the self-consistent heights the most. */
-function mostInfluential(d: JrRelationData): LeftOut {
-  const shift = (left: LeftOut) => Math.abs(left.lines.lineScaled.slope - d.lineScaled.slope)
-  return d.leaveOneOut.reduce((best, left) => (shift(left) > shift(best) ? left : best))
-}
 
 /** The slope of a line with its error and its unit, km/s, inside the math so that the paper and the pages agree. */
 function lineText(line: Line): string {
@@ -605,18 +595,6 @@ export const JR_METRICS = {
   palicioIntercept: (d: JrRelationData) => fixed(d.palicioIntercept, 1),
   leaveOneOutRange: (d: JrRelationData) =>
     between(extent(d.leaveOneOut.map((left) => left.lines.lineScaled.slope)), 0),
-  influentialHalo: (d: JrRelationData) => mostInfluential(d).halo,
-  influentialJr: (d: JrRelationData) => {
-    const halo = mostInfluential(d).halo
-    return fixed(d.points.find((p) => p.halo === halo)?.jrW ?? Number.NaN, 1)
-  },
-  otherJrMax: (d: JrRelationData) => {
-    const halo = mostInfluential(d).halo
-    return fixed(Math.max(...d.points.filter((p) => p.halo !== halo).map((p) => p.jrW)), 1)
-  },
-  withoutInfluentialScaled: (d: JrRelationData) => lineText(mostInfluential(d).lines.lineScaled),
-  withoutInfluentialMixture: (d: JrRelationData) =>
-    lineText(mostInfluential(d).lines.lineScaledMixture),
   leaveOneOutMixtureShift: (d: JrRelationData) =>
     fixed(
       Math.max(

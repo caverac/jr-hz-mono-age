@@ -520,6 +520,9 @@ def test_paper_figures_draw_from_the_records(result: MilkyWay, mock_run: MockRun
     write_json(tracer_sum, data / "auriga" / tracer_sum_name(MOCK_SNAPSHOT))
     write_json(run_injection(n_stars=300, draws=2), data / "window-injection.json")
     write_json(result, data / "milky-way" / "milky-way.json")
-    output = invoke("paper-figures", str(MOCK_SNAPSHOT.halo), "--data-dir", str(data), "--figures-dir", str(tmp_path))
+    output = invoke(
+        "paper-figures", str(MOCK_SNAPSHOT.halo), "--level", str(MOCK_SNAPSHOT.level),
+        "--data-dir", str(data), "--figures-dir", str(tmp_path),
+    )  # fmt: skip
     assert output.count("wrote") == len(FIGURES)
     assert all((tmp_path / f"{name}.pdf").exists() for name in FIGURES)

@@ -5,7 +5,9 @@
  * digits of the name spelled out (`tracerWithin10` is `\tracerWithinTen`), because a LaTeX
  * macro name has letters only. The macros go into the block between `% BEGIN NUMBERS` and
  * `% END NUMBERS` of ms.tex, which keeps the manuscript a single file for the journal, and
- * only those that the text calls are written. Run it from the docs package:
+ * only those that the text calls are written. The appendix on convergence quotes the numbers of
+ * the same halos at Level 4 under the prefix `level4` (`\levelFourTracerWithinTen`). Run it from
+ * the docs package:
  *
  *     yarn paper:numbers
  */
@@ -13,6 +15,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
+import { LEVEL4_HALOS } from '@site/src/components/render/halos'
+import { CONVERGENCE_METRICS } from '@site/src/components/status/convergence'
 import { loadStatusData } from '@site/src/components/status/data'
 import { parseJrRelation } from '@site/src/components/status/jrRelation'
 import { parseMilkyWay } from '@site/src/components/status/milkyWay'
@@ -105,6 +109,19 @@ function evaluate<T>(
   ])
 }
 
+/** `metrics` with every name behind `prefix`: `tracerWithin10` becomes `level4TracerWithin10`. */
+function prefixed<T>(
+  metrics: Readonly<Record<string, (data: T) => string>>,
+  prefix: string
+): Readonly<Record<string, (data: T) => string>> {
+  return Object.fromEntries(
+    Object.entries(metrics).map(([name, metric]) => [
+      prefix + name.charAt(0).toUpperCase() + name.slice(1),
+      metric
+    ])
+  )
+}
+
 /** The text of `tex` before and after its block of numbers, which must appear once. */
 function aroundNumbers(tex: string): readonly [string, string] {
   const begin = tex.indexOf(BEGIN)
@@ -129,12 +146,17 @@ async function main(): Promise<void> {
   // The pages fetch the records from the site; here the site's root is the assets folder.
   globalThis.fetch = (async (input: RequestInfo | URL) =>
     new Response(readFileSync(String(input)))) as typeof fetch
-  const status = await loadStatusData(`${ASSETS}/`, new AbortController().signal)
+  const signal = new AbortController().signal
+  const status = await loadStatusData(`${ASSETS}/`, signal)
+  const level4 = await loadStatusData(`${ASSETS}/`, signal, LEVEL4_HALOS)
   const milkyWay = parseMilkyWay(record('data/milky-way/milky-way.json'))
   const checks = parseMwChecks(record('data/milky-way/checks.json'))
   const macros = [
     ...evaluate(STATUS_METRICS, status),
     ...evaluate(percentMetrics(STATUS_RATIO_SETS), status),
+    ...evaluate(prefixed(STATUS_METRICS, 'level4'), level4),
+    ...evaluate(prefixed(percentMetrics(STATUS_RATIO_SETS), 'level4'), level4),
+    ...evaluate(CONVERGENCE_METRICS, { coarse: level4, fine: status }),
     ...evaluate(MW_METRICS, milkyWay),
     ...evaluate(percentMetrics(MW_RATIO_SETS), milkyWay),
     ...evaluate(JR_METRICS, parseJrRelation(record('data/auriga/jr-relation.json'))),

@@ -9,7 +9,7 @@
  * in the JSON and NaN here.
  */
 
-import { HALOS } from '@site/src/components/render/halos'
+import { type Halo, HALOS, type Level } from '@site/src/components/render/halos'
 import { type MotionBin, parseEquilibrium } from '@site/src/components/status/equilibrium'
 import {
   type Estimate,
@@ -162,6 +162,8 @@ export interface Residual {
 
 export interface HaloRecord {
   readonly label: string
+  /** The resolution level of the release that the records come from. */
+  readonly level: Level
   readonly zLim: number
   readonly lKpc: number
   readonly bins: readonly AgeBin[]
@@ -351,13 +353,21 @@ export interface HaloRecords {
   readonly equilibrium: unknown
 }
 
-/** Check and read the records that `analyze`, `tracer-sum` and `equilibrium` wrote for one halo. */
-export function parseHaloRecord(label: string, records: HaloRecords): HaloRecord {
+/**
+ * Check and read the records that `analyze`, `tracer-sum` and `equilibrium` wrote for `halo`,
+ * which must name its level.
+ */
+export function parseHaloRecord(halo: Halo, records: HaloRecords): HaloRecord {
   const record = records.analysis
+  const level = num(field(record, 'snapshot'), 'level')
+  if (level !== halo.level) {
+    throw new RecordError(`the record of ${halo.stem} is of Level ${level}`)
+  }
   const monoAge = field(record, 'mono_age')
   const window = field(field(monoAge, 'method'), 'window')
   return {
-    label,
+    label: halo.label,
+    level: halo.level,
     zLim: num(window, 'z_lim'),
     lKpc: num(window, 'l_kpc'),
     bins: list(monoAge, 'bins').map(parseBin),
@@ -430,10 +440,17 @@ export function parseInjection(record: unknown): Injection {
   }
 }
 
-/** Fetch and check the records of the seven halos, the mock and the injection test, under the site's `root`. */
-export async function loadStatusData(root: string, signal: AbortSignal): Promise<StatusData> {
+/**
+ * Fetch and check the records of `halos` (by default those of the analysis), the mock and the
+ * injection test, under the site's `root`.
+ */
+export async function loadStatusData(
+  root: string,
+  signal: AbortSignal,
+  halos: readonly Halo[] = HALOS
+): Promise<StatusData> {
   const perHalo = (suffix: string) =>
-    Promise.all(HALOS.map((h) => fetchJson(`${root}data/auriga/${h.stem}${suffix}.json`, signal)))
+    Promise.all(halos.map((h) => fetchJson(`${root}data/auriga/${h.stem}${suffix}.json`, signal)))
   const [analyses, sums, motions, mock, injection] = await Promise.all([
     perHalo(''),
     perHalo('-tracer-sum'),
@@ -442,8 +459,8 @@ export async function loadStatusData(root: string, signal: AbortSignal): Promise
     fetchJson(`${root}data/window-injection.json`, signal)
   ])
   return {
-    halos: HALOS.map((h, i) =>
-      parseHaloRecord(h.label, {
+    halos: halos.map((h, i) =>
+      parseHaloRecord(h, {
         analysis: analyses[i],
         tracerSum: sums[i],
         equilibrium: motions[i]

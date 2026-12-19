@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import click
 import globus_sdk
 import pytest
 from conftest import AURIGA_ID, GCP_ID, TASK_ID, TransferAPI, invoke, run
 
 from experiments.auriga import HaloSnapshot, read_record
-from experiments.commands._auriga import CLIENT_ID_ENV
+from experiments.commands._auriga import CLIENT_ID_ENV, snapshots
 
 
 @pytest.fixture(autouse=True)
@@ -25,6 +26,14 @@ def _collections(transfer_api: TransferAPI, *, connected: bool) -> None:
     transfer_api.collection(AURIGA_ID, "The Auriga Simulations", "GCSv5_guest_collection", https_server=None)
     gcp = {"id": GCP_ID, "display_name": "jr-hz-mono-age-auriga", "entity_type": "GCP_mapped_collection"}
     transfer_api.search({**gcp, "gcp_connected": connected})
+
+
+def test_snapshot_defaults_to_z0_of_the_level() -> None:
+    """Without --snapshot a command takes z = 0 of its level, and at an unknown level it fails."""
+    assert snapshots((16,), 3, "Original", None) == [HaloSnapshot(16, 3, "Original", 63)]
+    assert snapshots((16,), 4, "Original", 100) == [HaloSnapshot(16, 4, "Original", 100)]
+    with pytest.raises(click.ClickException, match="pass --snapshot"):
+        snapshots((16,), 5, "Original", None)
 
 
 def test_download_writes_records(tmp_path: Path, transfer_api: TransferAPI) -> None:

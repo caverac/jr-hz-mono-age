@@ -6,6 +6,7 @@ import DiscrepancyChart from '@site/src/components/status/DiscrepancyChart'
 import FlareChart from '@site/src/components/status/FlareChart'
 import Metric from '@site/src/components/status/Metric'
 import PredictionChart from '@site/src/components/status/PredictionChart'
+import { ConvergenceMetric, Level4Metric } from '@site/src/components/status/ConvergenceMetric'
 import { CheckMetric, JrMetric, MwMetric } from '@site/src/components/status/RecordMetric'
 import ScalingChart from '@site/src/components/status/ScalingChart'
 
@@ -23,10 +24,10 @@ relation between radial action and scale height that Palicio et al. (2025) find 
 galaxies, treating a whole disk as a self-gravitating isothermal sheet. A population of one
 age holds a small part of the mass of its disk, so its vertical profile should follow the
 whole potential it moves in, as $\rho \propto \exp(-\Delta\Phi/\sigma_z^2)$, rather than
-that of a sheet of its own. In the seven Auriga halos of Palicio et al. (2025), whose
-heights are known independently, the tracer predicts the scale height $h_Z$ of
-<Metric name="tracerWithin10" /> of the <Metric name="populations" /> mono-age populations
-within 10 percent and reproduces how $h_Z$ changes with age in every halo. The heights grow
+that of a sheet of its own. In four Auriga halos of Palicio et al. (2025), whose heights
+are known independently, the tracer predicts the scale height $h_Z$ of <Metric name="tracerWithin10" /> of the
+<Metric name="populations" /> mono-age populations within 10 percent and reproduces how $h_Z$
+changes with age in every halo. The heights grow
 as $\sigma_z^\eta$ with $\eta$ of <Metric name="etaRange" />, so the sheet, which studies of
 disk heating and migration apply to single populations, makes the young populations too
 thin and the old ones too thick. Star counts of Gaia giants in the solar neighborhood, split
@@ -112,20 +113,22 @@ the vertical half of the slope alone.
 
 ### Auriga populations are isothermal tracers
 
-We split the star particles of the annulus $7.5 < R < 9$ kpc of the seven Auriga halos of
-Table 1 of Palicio et al. (2025) at $z = 0$ into ten bins of 1 Gyr in age
-([why these seven](../explorations/rendered-disks#why-these-seven-halos)), and fit $h_Z$ of
+We split the star particles of the annulus $7.5 < R < 9$ kpc of four Auriga halos of
+Table 1 of Palicio et al. (2025), Au16, Au23, Au24 and Au27 at Level 3 and $z = 0$, into ten
+bins of 1 Gyr in age ([why these four](../explorations/rendered-disks#why-these-four-halos)),
+and fit $h_Z$ of
 each in a window that scales with the population, $|z| < 2h_Z$. The tracer, in a potential
 fitted to all the particles of each snapshot, predicts $h_Z$ within 5 percent in
 <Metric name="tracerWithin5" />, within 10 percent in <Metric name="tracerWithin10" /> and
 within 15 percent in <Metric name="tracerWithin15" /> of the
 <Metric name="populations" /> populations, with ratios from
-<Metric name="tracerRange" /> and a median of <Metric name="tracerMedian" /> (Figure 1).
+<Metric name="tracerRange" /> and a median of <Metric name="tracerMedian" /> (Figure 1),
+above 1 in <Metric name="tracerAbove1" />.
 
 <PredictionChart />
 
 _Figure 1. The $h_Z$ that the isothermal tracer predicts for every mono-age population of
-the seven Auriga halos, against the $h_Z$ measured in the self-consistent window, with
+the four Auriga halos, against the $h_Z$ measured in the self-consistent window, with
 horizontal bars for the error of the measurement. The solid line marks equality, inside a
 gray band of agreement within 10 percent, $|\ln h_\mathrm{pred}/h_Z| \le 0.1$, the criterion of
 every count within 10 percent on these pages. Colors identify the halos, as on the buttons. The
@@ -140,8 +143,8 @@ $\sigma_z$ near the plane represents it is bound to agree. The test bites for th
 populations, which reach heights where the potential is no longer harmonic. Below
 $h_Z = 1$ kpc the tracer comes within 10 percent in <Metric name="coldTracer" />
 populations, with a scatter of <Metric name="coldTracerRms" />. Above 1.5 kpc it does in
-<Metric name="hotTracer" />, and its scatter grows to <Metric name="hottestTracerRms" />
-above 2.5 kpc. The populations hotter than 60 km/s, which reach $h_Z$ of up to
+<Metric name="hotTracer" />, with a scatter of <Metric name="hottestTracerRms" /> above
+2.5 kpc. The populations hotter than 60 km/s, which reach $h_Z$ of up to
 <Metric name="hzMax" /> kpc with $\sigma_z$ of up to <Metric name="sigmaZMax" /> km/s, include
 some that keep most of their mass on disk orbits. The tracer predicts
 <Metric name="spheroidTracer" /> of them within 10 percent, and <Metric name="diskTracer" /> of
@@ -152,9 +155,9 @@ The measured heights grow as $\sigma_z^\eta$ with $\eta$ of <Metric name="etaRan
 0-10 Gyr, closer to the harmonic limit than to the sheet's, because most populations sit
 where the potential is close to harmonic (Figure 2). Because $\eta$ is a local slope, it
 changes with the range of ages it is measured over, to <Metric name="etaAllRanges" /> over
-the four ranges of every halo. Within two standard errors in
-<Metric name="etaChordWithin2" /> halos, it equals the mean local slope of the tracer of the
-halo's potential over the dispersions of its populations
+the four ranges of every halo. Within <Metric name="etaChordMaxSigma" /> standard errors in
+every halo, it equals the mean local slope of the tracer of the halo's potential over the
+dispersions of its populations
 ([Tracer or sheet](./tracer-vs-sheet#scale-heights)). A sheet ties every height to the mass of the layer instead,
 and makes $h_Z$ grow as $\sigma_z^2$
 ([Tracer or sheet](./tracer-vs-sheet#scale-heights)). Studies of disk heating and migration
@@ -167,7 +170,7 @@ $h_Z \propto \mathrm{age}^{\eta\beta_z}$.
 <ScalingChart />
 
 _Figure 2. The measured $h_Z$ of every mono-age population against its $\sigma_z$, on
-logarithmic axes, for the seven Auriga halos (circles, colored as on the buttons) and for
+logarithmic axes, for the four Auriga halos (circles, colored as on the buttons) and for
 the Milky Way with LAMOST (squares) and with APOGEE on the astroNN (triangles) and the
 distmass (diamonds) age scales. The solid lines join the heights that the tracer predicts
 for the same populations, in order of $\sigma_z$. The gray lines, with the slopes
@@ -181,22 +184,16 @@ cancels and which equals the measured minus the predicted age exponent of $a$. O
 0 in every halo, with values of <Metric name="trendRange0" />
 ([Tracer or sheet](./tracer-vs-sheet#age-dependence)).
 
-A small residual remains over 2-10 Gyr, where the trend of the tracer is negative in
-<Metric name="trendNegative2" /> halos, a split of signs with a probability of
-<Metric name="trendSignTest2" /> under symmetric scatter. It comes from the isothermal
-assumption itself, because the $\sigma_z$ of a population grows with height, whereas the
-tracer takes one clipped dispersion from the plane. The residual stays with the stars on
-disk orbits alone, in bins of 0.25 Gyr and with the unclipped $\sigma_z$
+What remains is an offset: the tracer lies above the measured $h_Z$ in
+<Metric name="tracerAbove1" /> populations, with a median ratio of
+<Metric name="tracerMedian" />, by about the same amount at every age. It comes from the
+isothermal assumption itself, because the $\sigma_z$ of a population grows with height,
+whereas the tracer takes one clipped dispersion from the plane. The offset stays with the
+stars on disk orbits alone, in bins of 0.25 Gyr and with the unclipped $\sigma_z$
 ([Disk stars, finer bins and clipping](./tracer-vs-sheet#disk-stars-finer-bins-and-clipping)).
-The vertical Jeans equation,
-integrated with the full second moment of $v_z$ measured at every height, removes the
-pattern, with <Metric name="jeansSigmaNegative2" /> trends over 2-10 Gyr negative and
-<Metric name="jeansSigmaWithin2" /> of its 14 trends within 2 standard errors of 0. The old
-populations of Au19 need one more term, the tilt term of the Jeans equation: their Jeans
-heights are <Metric name="au19JeansOld" /> of the measured ones without it and
-<Metric name="au19JeansTiltOld" /> with it. Their mean vertical motions, with
-thickening rates of <Metric name="au19ThickeningOld" /> per Gyr, show no more departure from
-a steady state than those of the other halos
+The vertical Jeans equation, integrated with the full second moment of $v_z$ measured at
+every height, removes it, with a median ratio of <Metric name="jeansSigmaMedian" /> and
+<Metric name="jeansSigmaWithin2" /> of its 8 trends within 2 standard errors of 0
 ([The vertical Jeans equation](./tracer-vs-sheet#the-vertical-jeans-equation)). The same
 two refinements appear in the inverse problem of measuring the local density from one
 tracer in an N-body disk: an isothermal tracer biases the result, which its measured
@@ -207,16 +204,18 @@ With the tilt term, the Jeans equation holds for any steady axisymmetric populat
 predicts <Metric name="jeansWithin10" /> of the <Metric name="populations" /> populations
 within 10 percent, with ratios of <Metric name="jeansRange" /> and a scatter of
 <Metric name="jeansRms" />. That scatter measures departures from a steady state and the
-limits of a measurement at one radius, and so is the reference for any test of this kind,
-with the tracer's scatter of <Metric name="tracerRms" /> just above it.
+limits of a measurement at one radius, and so is the reference for any test of this kind.
+The tracer's scatter of <Metric name="tracerRms" /> lies above it mostly because of its
+offset.
 
 The height below which half of the mass of a population lies needs no window. The tracer's
 half-mass heights lie within 10 percent of the measured ones in
 <Metric name="halfMassTracerWithin10" /> populations, with a median ratio of
-<Metric name="halfMassTracerMedian" /> that is nearly the same at every age, and exceed them
-in only <Metric name="halfMassTracerAbove1" />. The
-populations thus carry more of their mass far from the plane than the isothermal profile of
-their midplane $\sigma_z$. The Jeans heights with the measured $\sigma_z(z)$ and the tilt term
+<Metric name="halfMassTracerMedian" />, and exceed them in only
+<Metric name="halfMassTracerAbove1" />. Their ratio falls with age in
+<Metric name="halfMassTrendNegative0" /> halos. The populations thus carry more of their mass
+far from the plane than the isothermal profile of their midplane $\sigma_z$, the old ones
+most. The Jeans heights with the measured $\sigma_z(z)$ and the tilt term
 reproduce the half-mass heights with a scatter of <Metric name="halfMassJeansRms" />. The
 sheet comes within 10 percent in <Metric name="halfMassSheetWithin10" /> populations
 ([Half-mass heights](./tracer-vs-sheet#half-mass-heights)).
@@ -248,6 +247,49 @@ eight sectors of azimuth differs from the axisymmetric fit by
 $z = 1$ kpc, so the tracer in the snapshot's potential is <Metric name="snapshotRange" />
 times the tracer in the fit, even with the bar of Au23.
 
+### Resolution
+
+Level 3 has dark matter particles of $4\times10^4\,M_\odot$ and a softening of 184 pc,
+against $3\times10^5\,M_\odot$ and 369 pc at Level 4, the standard resolution of the
+release (Grand et al. 2017, Table 2). We repeated the analysis of the four halos at Level 4
+to see how the results depend on resolution. From Level 4 to Level 3, the youngest
+populations fall to <ConvergenceMetric name="youngHeightRatio" /> times their $h_Z$ and
+<ConvergenceMetric name="youngSigmaRatio" /> times their $\sigma_z$, which suggests that they
+formed from a thinner and colder gas disk. Grand et al. (2024, Figs. 10 and 11) find that
+the six Milky Way-mass halos of Level 3, four of which are ours, have thinner disks of
+atomic hydrogen than the Level 4 halos with undisturbed gas, and star-forming gas with a
+median vertical velocity dispersion of about 10 km/s at $z = 0$, against 20 km/s at Level 4.
+They attribute the thinner disks to the better resolution of the gas near the midplane, and
+the colder gas to the higher resolution and to the Level 3 halos being a subset without
+significant late mergers, which cannot affect our comparison of the same halos at both
+levels. Because the tracer and the sheet take $\sigma_z$ as their input, a population that
+is thinner because it is colder moves both sides of their tests together.
+
+| | Level 4 | Level 3 |
+|---|---|---|
+| Tracer within 10 percent | <Level4Metric name="tracerWithin10" /> | <Metric name="tracerWithin10" /> |
+| Tracer median ratio | <Level4Metric name="tracerMedian" /> | <Metric name="tracerMedian" /> |
+| Tracer trend over 2-10 Gyr | <Level4Metric name="tracerTrendMean2" /> | <Metric name="tracerTrendMean2" /> |
+| Jeans with tilt term, rms | <Level4Metric name="jeansRms" /> | <Metric name="jeansRms" /> |
+| Sheet within 10 percent | <Level4Metric name="sheetWithin10" /> | <Metric name="sheetWithin10" /> |
+| $\eta$ over 0-10 Gyr | <Level4Metric name="etaRange" /> | <Metric name="etaRange" /> |
+| $h_Z$ of the youngest populations (kpc) | <Level4Metric name="youngHeights" /> | <Metric name="youngHeights" /> |
+
+The counts within 10 percent change little between the levels, as does $\eta$, which moves
+by at most <ConvergenceMetric name="etaShiftMaxSigma" /> standard errors in any halo. The scatter of the
+Jeans equation with the tilt term falls, presumably because the star particles of Level 3
+are about eight times lighter, so that each population holds more of them. The tracer moves
+from a median ratio of <Level4Metric name="tracerMedian" /> to
+<Metric name="tracerMedian" />. Its mean trend over 2-10 Gyr goes from
+<Level4Metric name="tracerTrendMean2" /> at Level 4, where it falls behind the measured
+heights as the populations age, to <Metric name="tracerTrendMean2" /> at Level 3, where it
+stays above them by about the same amount at every age. We have not found why, because the rise of
+$\sigma_z$ with height that causes the offset is about the same at both levels, a median
+ratio of <Level4Metric name="sigmaRiseMedian" /> and <Metric name="sigmaRiseMedian" /> at
+twice the measured height. The youngest populations remain thinner than twice the
+softening at both levels, so they may thin further at a higher resolution than the release
+offers.
+
 ### The window of the fit
 
 The scale height of a profile that is not exponential depends on the window of $|z|$ it is
@@ -277,27 +319,25 @@ populations of every age. One isothermal component for the whole disk predicts
 describes a mixture. Summed over rings of 1 kpc and ages of 1 Gyr, the tracers of the
 populations predict <Metric name="sumMixtureScaled" /> of it. Ring by ring, the sum comes
 within 10 percent of the measured $h_Z$ in <Metric name="sumRingsWithin10" /> radial ranges
-of the seven disks, with ratios of <Metric name="sumRingsScaled" />, and so follows the
+of the four disks, with ratios of <Metric name="sumRingsScaled" />, and so follows the
 flare of each disk (Figure 3). Milky Way models have long summed isothermal components of
 different ages into a disk (Sch&ouml;nrich & Binney 2009; Binney 2010; Sysoliatina & Just
 2022), with dispersions prescribed rather than measured. Here the dispersions are those of
 the simulated populations, so the sum can be tested against heights measured independently.
 
-Across the seven halos, the slope of a proxy for their radial action $J_{R,w}$ against
+Across the four halos, the slope of a proxy for their radial action $J_{R,w}$ against
 these predicted heights is <JrMetric name="slopeScaledMixture" />, against
 <JrMetric name="slopeScaled" /> with the measured heights and
-<JrMetric name="palicioSlope" /> km/s in Palicio et al. That agreement with Palicio et al.
-rests on one halo. Without <JrMetric name="influentialHalo" />, whose $J_{R,w}$ of
-<JrMetric name="influentialJr" /> kpc km/s lies well above that of any other halo
-(<JrMetric name="otherJrMax" />), the slope is <JrMetric name="withoutInfluentialScaled" />
-with the measured heights and <JrMetric name="withoutInfluentialMixture" /> with the
-predicted ones. Leaving out one halo at a time moves it over
-<JrMetric name="leaveOneOutRange" /> km/s. The predicted heights follow the measured ones
-whichever halo is left out, within <JrMetric name="leaveOneOutMixtureShift" /> standard
-errors of the slope, so the heights of the relation follow from the tracers of each disk,
-whereas its radial actions do not, because the tracer says nothing about $J_R$. The slope
-also depends on the window in which the heights are measured: with fixed windows, which
-give <Metric name="wholePalicio" /> times the self-consistent $h_Z$, it is
+<JrMetric name="palicioSlope" /> km/s in Palicio et al. The whole-disk heights of the four
+halos span only <JrMetric name="hzScaledRange" /> kpc, which leaves either slope uncertain
+by about half the slope of Palicio et al. and puts the slope with the measured heights
+<JrMetric name="scaledDeviation" /> standard errors below theirs. Leaving out one halo at a
+time moves it over <JrMetric name="leaveOneOutRange" /> km/s. The predicted heights follow
+the measured ones whichever halo is left out, within
+<JrMetric name="leaveOneOutMixtureShift" /> standard errors of the slope, so the heights of
+the relation follow from the tracers of each disk, whereas its radial actions do not,
+because the tracer says nothing about $J_R$. With fixed windows, which give
+<Metric name="wholePalicio" /> times the self-consistent $h_Z$ in these halos, the slope is
 <JrMetric name="slopePalicio" /> ([Across galaxies](./across-galaxies)).
 
 <FlareChart />
@@ -442,14 +482,18 @@ thin layer fits them best in a potential denser near the Sun than measured, wher
 isothermal tracer fits them at the measured density. The error of $\rho_0$ keeps that
 preference weak.
 
-The Auriga snapshots are at the standard resolution of the Auriga project, whose stellar
-softening of 369 pc (Grand et al. 2017) is comparable to the heights of
-<Metric name="youngHeights" /> kpc of the populations younger than 1 Gyr. Pakmor et al. (2025)
-find that the rise of the velocity dispersion at large radii seen at that resolution might
-be entirely numerical, which the Level 3 runs of the release would test. Every Auriga
-population also comes from one annulus per halo, so we do not yet know how $\eta$ depends on
-radius. In the Milky Way, the inversion fixes $\rho_0$ but not $\Sigma_{1.1}$. The Jeans
-equation there leaves out the tilt term, which our sample cannot measure.
+The Auriga snapshots are at Level 3, the highest resolution of the release, whose stellar
+softening of 184 pc (Grand et al. 2017) is still comparable to the heights of
+<Metric name="youngHeights" /> kpc of the populations younger than 1 Gyr. Pakmor et al.
+(2025) find that the rise of the velocity dispersion at large radii seen at the standard
+resolution, Level 4, might be entirely numerical. The comparison with Level 4
+([Resolution](#resolution)) leaves the counts of the tests and $\eta$ in place, but we have
+not found why the offset of the tracer grows with resolution. Every Auriga population also
+comes from one annulus per halo, so we do not yet know how $\eta$ depends on radius. In the Milky Way, the inversion fixes $\rho_0$ but not $\Sigma_{1.1}$. The Jeans
+equation there leaves out the tilt term, which our sample cannot measure. Gaia DR4 (Gaia
+Collaboration, Brown et al. 2026), whose valid radial velocities reach about two magnitudes
+fainter than those of DR3 (Sartoretti et al. 2026), provides the full space
+velocities of giants farther from the Sun, and with them a measurement of the tilt term.
 
 We have also not tested the radial half of the derivation,
 $J_R^{\max} = c_{\max}\sigma_R^2/\kappa$, on populations of one age: we measure
@@ -458,7 +502,7 @@ in $a$, but have not compared it with $\sigma_R^2/\kappa$.
 
 ## Conclusions
 
-1. In the seven Auriga halos, the isothermal tracer predicts the scale height of
+1. In the four Auriga halos at Level 3, the isothermal tracer predicts the scale height of
    <Metric name="tracerWithin10" /> of the <Metric name="populations" /> mono-age
    populations within 10 percent (<Metric name="diskTracer" /> of the disk populations),
    because each population moves in the whole potential of its disk rather than in its
@@ -466,34 +510,38 @@ in $a$, but have not compared it with $\sigma_R^2/\kappa$.
    for any steady population, is the reference of the test, at a scatter of
    <Metric name="jeansRms" />.
 2. The heights grow as $\sigma_z^\eta$ with $\eta$ of <Metric name="etaRange" />, the mean
-   local slope of the tracer of each halo's potential within two standard errors in
-   <Metric name="etaChordWithin2" /> halos, so an age-thickness relation grows as
+   local slope of the tracer of each halo's potential within
+   <Metric name="etaChordMaxSigma" /> standard errors, so an age-thickness relation grows as
    $\mathrm{age}^{\eta\beta_z}$ rather than the $\mathrm{age}^{2\beta_z}$ of a
    self-gravitating sheet, which makes young populations too thin and old ones too thick.
 3. The tracer reproduces how $h_Z$, and hence the slope $a$ of the $J_R$-$h_Z$ relation,
    changes with age, within <Metric name="trendMax0" /> standard errors in every halo over
-   0-10 Gyr. The residual over 2-10 Gyr, which persists in bins of 0.25 Gyr and with the
-   disk stars alone, comes from a dispersion that rises with height, which also puts more
-   mass far from the plane than the tracer at every age and gives the vertical actions
-   heavier tails than an isothermal population, the opposite of the thin layer of Ting & Rix
-   (2026). The Jeans equation with the
-   measured $\sigma_z(z)$ and the tilt term removes both, the tilt term holding up the old
-   populations of Au19.
-4. The populations are flat near the plane, so their heights depend on the window of the
+   0-10 Gyr. Its heights are a median <Metric name="tracerMedian" /> times the measured ones,
+   an offset that persists in bins of 0.25 Gyr and with the disk stars alone and that comes
+   from a dispersion that rises with height. The same rise puts more mass far from the plane
+   than the tracer, increasingly with age, and gives the vertical actions heavier tails than
+   an isothermal population, the opposite of the thin layer of Ting & Rix (2026). The Jeans
+   equation with the measured $\sigma_z(z)$ removes both.
+4. At Level 4, the same halos give thicker and hotter young populations, like the gas disk
+   from which they formed (Grand et al. 2024). Since both models start from the measured
+   $\sigma_z$, they come within 10 percent of nearly as many heights as at Level 3, with
+   the same $\eta$ within <ConvergenceMetric name="etaShiftMaxSigma" /> standard errors.
+5. The populations are flat near the plane, so their heights depend on the window of the
    fit, as known for disks since van der Kruit & Searle (1981). The self-consistent window
    recovers every injected profile within <Metric name="selfConsistentBias" />.
-5. Summed over rings and ages, the tracers predict <Metric name="sumMixtureScaled" /> of the
+6. Summed over rings and ages, the tracers predict <Metric name="sumMixtureScaled" /> of the
    whole-disk heights and follow the flare of every disk. The slope across galaxies that
-   follows from them tracks the slope with the measured heights, but its agreement with
-   that of Palicio et al. (2025) rests on <JrMetric name="influentialHalo" /> alone.
-6. In the Milky Way, the tracer follows the star counts of Gaia giants with no trend with
+   follows from them tracks the slope with the measured heights. With four halos, whose
+   heights span only <JrMetric name="hzScaledRange" /> kpc, both slopes are uncertain by
+   about half the slope of Palicio et al. (2025).
+7. In the Milky Way, the tracer follows the star counts of Gaia giants with no trend with
    age on every age scale we tried, at <MwMetric name="tracerMedians" /> of the counts in
    the median in the potential of McMillan (2017), whose density near the Sun exceeds the
    measured one, and at <MwMetric name="familyTracerMedians" /> in potentials that match
    it. Inverted, the counts give midplane densities of <MwMetric name="inversionRho0" />
    $M_\odot\,\mathrm{pc}^{-3}$. Doubling the variance of the age errors leaves the test in
    place.
-7. The heights of Imig et al. (2025) agree with our counts in level and in their dependence
+8. The heights of Imig et al. (2025) agree with our counts in level and in their dependence
    on metallicity once both are fit the same way, but grow more slowly with age and with
    $\sigma_z$, at a rate consistent with $h_Z \propto \sigma_z$, for reasons that lie beyond
    the reach of our data.
@@ -502,11 +550,12 @@ in $a$, but have not compared it with $\sigma_R^2/\kappa$.
 
 | Result | Command | Page |
 |---|---|---|
-| Auriga heights, trends and Jeans heights | `uv run experiments auriga analyze 2 3 16 19 23 24 27` | [Tracer or sheet](./tracer-vs-sheet) |
-| Vertical motions of the Auriga populations | `uv run experiments auriga equilibrium 2 3 16 19 23 24 27` | [Tracer or sheet](./tracer-vs-sheet#the-steady-state) |
+| Auriga heights, trends and Jeans heights | `uv run experiments auriga analyze 16 23 24 27 --level 3` | [Tracer or sheet](./tracer-vs-sheet) |
+| The same at Level 4 | `uv run experiments auriga analyze 16 23 24 27`, then `tracer-sum` and `equilibrium` | [Resolution](#resolution) |
+| Vertical motions of the Auriga populations | `uv run experiments auriga equilibrium 16 23 24 27 --level 3` | [Tracer or sheet](./tracer-vs-sheet#the-steady-state) |
 | Mock galaxy of known potential | `uv run experiments auriga mock-check` | this page |
 | Injected profiles | `uv run experiments window-injection` | [Fixed-window bias](./window-bias) |
-| Whole disks and the relation across galaxies | `uv run experiments auriga tracer-sum`, `jr-map` and `jr-relation` with the seven halos | [Across galaxies](./across-galaxies) |
+| Whole disks and the relation across galaxies | `uv run experiments auriga tracer-sum`, `jr-map` and `jr-relation` with `16 23 24 27 --level 3` | [Across galaxies](./across-galaxies) |
 | Milky Way star counts and Imig et al. | `uv run experiments milky-way fetch`, `check` and `analyze` | [Milky Way](./milky-way) |
 | Milky Way with redrawn ages and split by magnitude | `uv run experiments milky-way checks` | [Milky Way](./milky-way#age-errors-and-selection) |
-| Figures and numbers of the paper | `uv run experiments paper-figures 2 3 16 19 23 24 27`, then `yarn paper:numbers` in `packages/docs` | this page |
+| Figures and numbers of the paper | `uv run experiments paper-figures 16 23 24 27`, then `yarn paper:numbers` in `packages/docs` | this page |
